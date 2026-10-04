@@ -35,6 +35,8 @@ export function SectionFrame({
   const opacityOut = useTransform(l, [0, 1], [1, exit ? 0.55 : 1]);
   const opacity = useTransform([opacityIn, opacityOut] as never, ([a, b]: number[]) => a * b);
   const radius = useTransform(e, [0, 1], [96, 40]);
+  // the page tips back in 3D and stands up as it arrives
+  const rotateX = useTransform(e, [0, 1], [sheet ? -16 : -9, 0]);
 
   if (reduce) {
     return (
@@ -47,7 +49,7 @@ export function SectionFrame({
   return (
     <motion.div
       ref={ref}
-      style={{ scale, y, opacity, borderRadius: sheet ? radius : undefined }}
+      style={{ scale, y, opacity, rotateX, transformPerspective: 1400, borderRadius: sheet ? radius : undefined }}
       className={cn(
         "relative z-10 origin-top will-change-transform",
         sheet && "sheet mx-2 overflow-clip sm:mx-4",

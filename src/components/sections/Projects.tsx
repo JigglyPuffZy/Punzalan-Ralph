@@ -1,4 +1,14 @@
-import { AnimatePresence, LayoutGroup, motion, useScroll, useTransform } from "framer-motion";
+import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
 import {
   ArrowUpRight,
   Clapperboard,
@@ -69,13 +79,28 @@ function Media({ project, large = false, playing = false }: { project: Project; 
   }
 
   if (image) {
+    // Show the whole screenshot (object-contain) over a soft blurred copy of itself,
+    // so wide, tall and square images all sit nicely in the same frame.
     return (
-      <img
-        src={image}
-        alt={`${project.title} preview`}
-        loading="lazy"
-        className={cn("h-full w-full object-cover", large ? "object-top" : "object-top")}
-      />
+      <div className="relative h-full w-full overflow-hidden bg-green-pale">
+        <img
+          src={image}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-2xl saturate-150"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/10 to-white/30 dark:from-black/10 dark:to-black/30" />
+        <img
+          src={image}
+          alt={`${project.title} preview`}
+          loading="lazy"
+          className={cn(
+            "relative h-full w-full object-contain drop-shadow-[0_18px_30px_rgba(11,20,16,0.22)]",
+            large ? "p-4 sm:p-6" : "p-3 sm:p-4",
+          )}
+        />
+      </div>
     );
   }
 
@@ -103,7 +128,7 @@ function ProjectCard({ project, wide, onOpen }: { project: Project; wide: boolea
   const ref = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState(false);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const mediaY = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+  const mediaScale = useTransform(scrollYProgress, [0, 0.4, 1], [1.08, 1, 1]);
 
   return (
     <motion.article
@@ -140,7 +165,7 @@ function ProjectCard({ project, wide, onOpen }: { project: Project; wide: boolea
               wide ? "aspect-[16/10] md:aspect-auto md:min-h-[24rem]" : "aspect-[16/10]",
             )}
           >
-            <motion.div style={{ y: mediaY }} className="absolute inset-[-7%_0] transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]">
+            <motion.div style={{ scale: mediaScale }} className="absolute inset-0 transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]">
               <Media project={project} playing={hover} />
             </motion.div>
           </motion.div>
@@ -308,6 +333,172 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 }
 
 /* ------------------------------------------------------------------ */
+/* Featured work: a 3D ring of projects that turns as you scroll        */
+/* ------------------------------------------------------------------ */
+const featuredProjects = projects.filter((p) => p.featured);
+
+function RingCard({
+  project,
+  index,
+  step,
+  radius,
+  rotation,
+  onOpen,
+}: {
+  project: Project;
+  index: number;
+  step: number;
+  radius: number;
+  rotation: MotionValue<number>;
+  onOpen: () => void;
+}) {
+  const angle = index * step;
+  // how far this card is from facing the viewer (0 = front, 1 = back)
+  const away = useTransform(rotation, (r) => {
+    const a = ((((angle + r) % 360) + 540) % 360) - 180;
+    return Math.min(1, Math.abs(a) / 180);
+  });
+  const opacity = useTransform(away, [0, 0.35, 1], [1, 0.75, 0.18]);
+  const brightness = useTransform(away, (v) => `brightness(${1 - v * 0.35}) saturate(${1 - v * 0.4})`);
+
+  return (
+    <motion.button
+      type="button"
+      onClick={onOpen}
+      data-cursor="Open"
+      aria-label={`Open ${project.title}`}
+      style={{
+        opacity,
+        filter: brightness,
+        transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
+      }}
+      className="group absolute left-1/2 top-0 -ml-[230px] h-[330px] w-[460px] overflow-hidden rounded-[1.75rem] border border-white/60 bg-surface p-2 text-left shadow-[0_40px_80px_-40px_rgba(11,20,16,0.5)] [backface-visibility:hidden]"
+    >
+      <div className="relative h-full w-full overflow-hidden rounded-[1.35rem]">
+        <Media project={project} />
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent p-5 pt-14">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-green-light">
+            {categoryLabel[project.category]}
+          </span>
+          <p className="mt-1 font-display text-2xl font-semibold tracking-tight text-white">{project.title}</p>
+        </div>
+      </div>
+    </motion.button>
+  );
+}
+
+function FeaturedRing({ onOpen }: { onOpen: (id: string) => void }) {
+  const n = featuredProjects.length;
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const smooth = useSpring(scrollYProgress, { stiffness: 70, damping: 20, mass: 0.6 });
+  const step = 360 / n;
+  // the ring snaps to the nearest project so one card always faces you
+  const target = useMotionValue(0);
+  const rotation = useSpring(target, { stiffness: 70, damping: 15, mass: 0.8 });
+  const tilt = useTransform(smooth, [0, 0.5, 1], [8, 3, 8]);
+  const radius = Math.round(230 / Math.tan(Math.PI / n)) + 60;
+  const [active, setActive] = useState(0);
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    const i = Math.min(n - 1, Math.max(0, Math.round(v * (n - 1))));
+    setActive(i);
+    target.set(-step * i);
+  });
+  const current = featuredProjects[active];
+
+  return (
+    <div ref={ref} className="relative hidden lg:block" style={{ height: `${n * 42 + 70}vh` }}>
+      <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden">
+        <p className="relative z-10 mb-12 text-xs font-semibold uppercase tracking-[0.22em] text-muted">
+          Featured work · keep scrolling to turn
+        </p>
+        <div className="relative h-[340px] w-full" style={{ perspective: 2000, perspectiveOrigin: "50% 50%" }}>
+          <motion.div
+            className="absolute inset-x-0 top-0 h-full"
+            style={{ rotateX: tilt, rotateY: rotation, z: -radius, transformStyle: "preserve-3d" }}
+          >
+            {featuredProjects.map((project, i) => (
+              <RingCard
+                key={project.id}
+                project={project}
+                index={i}
+                step={step}
+                radius={radius}
+                rotation={rotation}
+                onOpen={() => onOpen(project.id)}
+              />
+            ))}
+          </motion.div>
+        </div>
+
+        <div className="mt-10 flex w-full max-w-3xl items-center justify-between gap-6 px-6">
+          <span className="font-display text-sm font-semibold tabular-nums text-muted">
+            <span className="text-ink">{String(active + 1).padStart(2, "0")}</span> / {String(n).padStart(2, "0")}
+          </span>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={current.id}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -14 }}
+              transition={{ duration: 0.35, ease: EASE }}
+              className="min-w-0 flex-1 text-center"
+            >
+              <p className="truncate font-display text-2xl font-semibold tracking-tight text-ink">{current.title}</p>
+              <p className="truncate text-sm text-muted">{[current.role, current.period].filter(Boolean).join(" · ")}</p>
+            </motion.div>
+          </AnimatePresence>
+          <button
+            type="button"
+            onClick={() => onOpen(current.id)}
+            className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-ink py-2 pl-5 pr-2 text-sm font-semibold text-bg"
+          >
+            View project
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green text-ink transition-transform duration-500 group-hover:rotate-45">
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
+          </button>
+        </div>
+        <div className="mt-6 h-1 w-full max-w-3xl overflow-hidden rounded-full bg-line px-0">
+          <motion.div style={{ scaleX: smooth }} className="h-full origin-left rounded-full bg-gradient-to-r from-green-dark to-green" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Phones / tablets: featured work as a swipeable strip. */
+function FeaturedStrip({ onOpen }: { onOpen: (id: string) => void }) {
+  return (
+    <div className="lg:hidden">
+      <p className="container-x mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-muted">Featured work · swipe</p>
+      <div className="hide-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-[max(1rem,4vw)] pb-4" data-lenis-prevent>
+        {featuredProjects.map((project, i) => (
+          <motion.button
+            key={project.id}
+            type="button"
+            onClick={() => onOpen(project.id)}
+            initial={{ opacity: 0, rotateY: -25, x: 40 }}
+            whileInView={{ opacity: 1, rotateY: 0, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, ease: EASE, delay: Math.min(i, 3) * 0.08 }}
+            style={{ transformPerspective: 1000 }}
+            className="relative h-[230px] w-[82vw] max-w-[380px] shrink-0 snap-center overflow-hidden rounded-[1.5rem] border border-line bg-surface p-1.5 text-left"
+          >
+            <div className="relative h-full w-full overflow-hidden rounded-[1.15rem]">
+              <Media project={project} />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 to-transparent p-4 pt-10">
+                <p className="font-display text-lg font-semibold text-white">{project.title}</p>
+              </div>
+            </div>
+          </motion.button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 export function Projects() {
   const h = sectionHeaders.projects;
   const [category, setCategory] = useState<ProjectCategory>("web");
@@ -336,6 +527,22 @@ export function Projects() {
             accent="digital & video."
             subtitle={h.subtitle}
           />
+        </div>
+      </div>
+
+      <div className="mt-16">
+        <FeaturedRing onOpen={setOpenId} />
+        <FeaturedStrip onOpen={setOpenId} />
+      </div>
+
+      <div className="container-x mt-20">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <Reveal>
+            <h3 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+              All projects <span className="font-serif-accent text-green-dark">by discipline</span>
+            </h3>
+            <p className="mt-2 text-muted">Pick a category, then open any card for details.</p>
+          </Reveal>
           <Reveal delay={0.2} className="shrink-0">
             <div
               role="tablist"

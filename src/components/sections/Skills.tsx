@@ -88,6 +88,87 @@ function VelocityRow({ items, baseVelocity }: { items: string[]; baseVelocity: n
   );
 }
 
+/** A slowly turning 3D globe of tools. Drag-free: it leans toward the cursor and spins faster as you scroll. */
+function SkillSphere() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const state = useRef({ ax: -0.3, ay: 0, vx: 0.0012, vy: 0.0035, tx: 0, ty: 0, hover: false });
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+  const R = 155;
+  const P = 620;
+
+  const points = useRef(
+    allSkills.map((_, i) => {
+      // Fibonacci sphere: evenly spaced points
+      const n = allSkills.length;
+      const y = 1 - (i / (n - 1)) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const theta = Math.PI * (3 - Math.sqrt(5)) * i;
+      return { x: Math.cos(theta) * r, y, z: Math.sin(theta) * r };
+    }),
+  );
+
+  useAnimationFrame((_, delta) => {
+    const st = state.current;
+    const dt = Math.min(delta, 50) / 16.7;
+    const boost = Math.min(Math.abs(scrollVelocity.get()) / 4000, 0.03);
+    const targetVy = st.hover ? st.tx * 0.012 : 0.0035 + boost;
+    const targetVx = st.hover ? -st.ty * 0.01 : 0.0012;
+    st.vy += (targetVy - st.vy) * 0.06;
+    st.vx += (targetVx - st.vx) * 0.06;
+    st.ay += st.vy * dt;
+    st.ax += st.vx * dt;
+    const [sx, cx, sy, cy] = [Math.sin(st.ax), Math.cos(st.ax), Math.sin(st.ay), Math.cos(st.ay)];
+    points.current.forEach((pt, i) => {
+      const el = itemRefs.current[i];
+      if (!el) return;
+      // rotate around Y then X
+      const x1 = pt.x * cy + pt.z * sy;
+      const z1 = -pt.x * sy + pt.z * cy;
+      const y2 = pt.y * cx - z1 * sx;
+      const z2 = pt.y * sx + z1 * cx;
+      const scale = P / (P - z2 * R);
+      const depth = (z2 + 1) / 2; // 0 back → 1 front
+      el.style.transform = `translate(-50%, -50%) translate3d(${x1 * R * scale}px, ${y2 * R * scale}px, 0) scale(${0.62 + scale * 0.38})`;
+      el.style.opacity = String(0.18 + depth * 0.82);
+      el.style.zIndex = String(Math.round(depth * 100));
+      el.style.filter = depth < 0.35 ? "blur(1.5px)" : "none";
+    });
+  });
+
+  return (
+    <div
+      ref={wrapRef}
+      aria-hidden="true"
+      className="relative mx-auto hidden h-[460px] w-[460px] shrink-0 select-none lg:block"
+      onPointerMove={(e) => {
+        const r = wrapRef.current!.getBoundingClientRect();
+        state.current.tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        state.current.ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        state.current.hover = true;
+      }}
+      onPointerLeave={() => (state.current.hover = false)}
+    >
+      <div className="absolute inset-[18%] rounded-full bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.9),rgba(187,247,208,0.55)_45%,rgba(34,197,94,0.18)_75%,transparent_76%)] blur-[1px]" />
+      <div className="absolute inset-[10%] rounded-full border border-green/20" />
+      <div className="absolute inset-[10%] rotate-[70deg] scale-y-[0.35] rounded-full border border-green/25" />
+      {allSkills.map((skill, i) => (
+        <span
+          key={skill}
+          ref={(el) => {
+            itemRefs.current[i] = el;
+          }}
+          className="absolute left-1/2 top-1/2 flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface/90 px-3 py-1.5 text-sm font-medium text-ink shadow-[0_10px_24px_-14px_rgba(11,20,16,0.45)] will-change-transform"
+        >
+          <SkillLogo skill={skill} className="h-4 w-4" />
+          {skill}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function SkillChip({ skill, index }: { skill: string; index: number }) {
   const brand = getSkillBrand(skill);
   return (
@@ -117,8 +198,23 @@ export function Skills() {
 
   return (
     <section id="skills" className="relative z-10 py-28 sm:py-40">
-      <div className="container-x">
-        <SectionHeader index="04" eyebrow={h.eyebrow} lead={h.titleLead} accent={`${h.titleAccent}.`} subtitle={h.subtitle} />
+      <div className="container-x flex flex-col items-center gap-10 lg:flex-row lg:justify-between">
+        <SectionHeader
+          index="04"
+          eyebrow={h.eyebrow}
+          lead={h.titleLead}
+          accent={`${h.titleAccent}.`}
+          subtitle={h.subtitle}
+          className="w-full lg:max-w-xl"
+        />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.7, rotate: -20 }}
+          whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
+          viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+          transition={{ duration: 1.4, ease: EASE }}
+        >
+          <SkillSphere />
+        </motion.div>
       </div>
 
       <div className="mt-16 space-y-3" aria-hidden="true">

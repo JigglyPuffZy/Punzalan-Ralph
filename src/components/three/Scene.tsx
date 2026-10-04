@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getScrollVelocity, prefersReducedMotion } from "../../lib/scroll";
+import { createDevices } from "./devices";
 import { blobFragment, blobVertex, pointsFragment, pointsVertex } from "./shaders";
 
 /**
@@ -20,11 +21,11 @@ interface Pose {
 }
 
 const SECTION_POSES: Record<string, Pose> = {
-  home: { x: 1.95, y: 0.05, s: 1.1, amp: 0.26, spin: 0, o: 1 },
+  home: { x: 2.45, y: 0.45, s: 0.78, amp: 0.26, spin: 0, o: 1 },
   about: { x: -2.05, y: -0.2, s: 0.8, amp: 0.36, spin: 1.2, o: 0.9 },
   experience: { x: 2.3, y: 0.5, s: 0.6, amp: 0.22, spin: 2.4, o: 0.6 },
   projects: { x: 2.55, y: 1.15, s: 0.42, amp: 0.3, spin: 3.6, o: 0.45 },
-  skills: { x: 2.45, y: 0.95, s: 0.62, amp: 0.34, spin: 4.8, o: 0.75 },
+  skills: { x: -2.7, y: -1.25, s: 0.5, amp: 0.34, spin: 4.8, o: 0.5 },
   workflow: { x: 2.5, y: 1.0, s: 0.55, amp: 0.26, spin: 6, o: 0.6 },
   contact: { x: 0, y: 0.15, s: 1.0, amp: 0.42, spin: 7.2, o: 0.95 },
   footer: { x: 2.6, y: 1.25, s: 0.35, amp: 0.3, spin: 8.4, o: 0.5 },
@@ -138,6 +139,11 @@ export default function Scene() {
     });
     const points = new THREE.Points(pointsGeo, pointsMat);
     scene.add(points);
+
+    /* ---------- hero devices ---------- */
+    const devices = createDevices(renderer);
+    scene.add(devices.root);
+    const introStart = performance.now();
 
     /* ---------- theme ---------- */
     const target = {
@@ -287,6 +293,15 @@ export default function Scene() {
       ringMat.color.lerp(target.ring, 0.06);
       (moon.material as THREE.MeshBasicMaterial).color.copy(ringMat.color);
 
+      devices.update(
+        time,
+        reduceMotion ? 1 : (now - introStart) / 1800,
+        mobile ? 9 : window.scrollY / vh,
+        mouse.sx,
+        mouse.sy,
+        xScale,
+      );
+
       renderer.render(scene, camera);
     };
     tick();
@@ -304,6 +319,7 @@ export default function Scene() {
         if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
         else mat?.dispose();
       });
+      devices.dispose();
       renderer.dispose();
     };
   }, []);

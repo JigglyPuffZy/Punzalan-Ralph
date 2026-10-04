@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { aboutModes, aboutPrinciples, aboutQuote, aboutStats, type ModeId } from "../../data/about";
 import { profileImage, sectionHeaders } from "../../data/site";
 import { cn } from "../../lib/utils";
-import { Counter, EASE, Reveal, ScrubWords, SectionHeader } from "../fx/Motion";
+import { Counter, EASE, Reveal, ScrubWords, SectionHeader, TiltCard } from "../fx/Motion";
 
 function Portrait() {
   const ref = useRef<HTMLDivElement>(null);
@@ -14,6 +14,7 @@ function Portrait() {
 
   return (
     <motion.div ref={ref} style={{ rotate }} className="relative mx-auto w-full max-w-md lg:sticky lg:top-28">
+      <TiltCard max={10} className="group rounded-[2rem]">
       <motion.div
         className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-green-pale"
         initial={{ clipPath: "inset(100% 0% 0% 0% round 2rem)" }}
@@ -40,6 +41,7 @@ function Portrait() {
           </p>
         </div>
       </motion.div>
+      </TiltCard>
       <motion.div
         aria-hidden="true"
         className="absolute -right-4 -top-4 -z-10 h-full w-full rounded-[2rem] border border-green/30"
