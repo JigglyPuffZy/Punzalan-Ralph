@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getScrollVelocity, prefersReducedMotion } from "../../lib/scroll";
-import { createDevices } from "./devices";
 import { blobFragment, blobVertex, pointsFragment, pointsVertex } from "./shaders";
 
 /**
@@ -21,7 +20,7 @@ interface Pose {
 }
 
 const SECTION_POSES: Record<string, Pose> = {
-  home: { x: 2.45, y: 0.45, s: 0.78, amp: 0.26, spin: 0, o: 1 },
+  home: { x: 1.95, y: 0.05, s: 1.1, amp: 0.26, spin: 0, o: 1 },
   about: { x: -2.05, y: -0.2, s: 0.8, amp: 0.36, spin: 1.2, o: 0.9 },
   experience: { x: 2.3, y: 0.5, s: 0.6, amp: 0.22, spin: 2.4, o: 0.6 },
   projects: { x: 2.55, y: 1.15, s: 0.42, amp: 0.3, spin: 3.6, o: 0.45 },
@@ -61,7 +60,7 @@ export default function Scene() {
 
     const reduceMotion = prefersReducedMotion();
     const isMobile = () => window.innerWidth < 768;
-    const dpr = Math.min(window.devicePixelRatio || 1, isMobile() ? 1.5 : 1.75);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(dpr);
     renderer.setClearColor(0x000000, 0);
 
@@ -73,7 +72,7 @@ export default function Scene() {
     scene.add(group);
 
     /* ---------- blob ---------- */
-    const blobGeo = new THREE.IcosahedronGeometry(1, isMobile() ? 36 : 64);
+    const blobGeo = new THREE.IcosahedronGeometry(1, isMobile() ? 32 : 48);
     const blobMat = new THREE.ShaderMaterial({
       vertexShader: blobVertex,
       fragmentShader: blobFragment,
@@ -139,11 +138,6 @@ export default function Scene() {
     });
     const points = new THREE.Points(pointsGeo, pointsMat);
     scene.add(points);
-
-    /* ---------- hero devices ---------- */
-    const devices = createDevices(renderer);
-    scene.add(devices.root);
-    const introStart = performance.now();
 
     /* ---------- theme ---------- */
     const target = {
@@ -293,14 +287,6 @@ export default function Scene() {
       ringMat.color.lerp(target.ring, 0.06);
       (moon.material as THREE.MeshBasicMaterial).color.copy(ringMat.color);
 
-      devices.update(
-        time,
-        reduceMotion ? 1 : (now - introStart) / 1800,
-        mobile ? 9 : window.scrollY / vh,
-        mouse.sx,
-        mouse.sy,
-        xScale,
-      );
 
       renderer.render(scene, camera);
     };
@@ -319,7 +305,6 @@ export default function Scene() {
         if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
         else mat?.dispose();
       });
-      devices.dispose();
       renderer.dispose();
     };
   }, []);

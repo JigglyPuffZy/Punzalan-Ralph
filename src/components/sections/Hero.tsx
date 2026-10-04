@@ -1,17 +1,8 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { useRef } from "react";
-import { experienceRoles } from "../../data/experience";
-import { contactEmail, heroCopy, profileImage, resumeDownloadName, resumePdfUrl, socialLinks } from "../../data/site";
+import { resumeDownloadName, resumePdfUrl } from "../../data/site";
 import { EASE, Magnetic, SplitText } from "../fx/Motion";
-import { SocialIcon, platformFromLabel } from "../ui/SocialIcon";
-
-const roles = heroCopy.tagline.split("·").map((r) => r.trim());
-const current = experienceRoles.find((r) => r.isCurrent) ?? experienceRoles[0];
-const heroSocials = [
-  ...socialLinks.filter((s) => ["LinkedIn", "GitHub"].includes(s.label)),
-  { label: "Email", href: `mailto:${contactEmail}` },
-];
 
 const fadeUp = (delay: number) => ({
   initial: { opacity: 0, y: 24, filter: "blur(6px)" },
@@ -19,13 +10,16 @@ const fadeUp = (delay: number) => ({
   transition: { duration: 1, ease: EASE, delay },
 });
 
+/**
+ * Hero: one status line, one headline, one plain-language sentence, two actions.
+ * Everything else (socials, current role, stats) lives further down the page.
+ */
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [0, -140]);
   const opacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
   const scale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
-  const cardY = useTransform(scrollYProgress, [0, 1], [0, -260]);
 
   return (
     <section ref={ref} id="home" className="relative isolate flex min-h-[100svh] items-center overflow-hidden pt-28 pb-24">
@@ -43,17 +37,17 @@ export function Hero() {
       />
 
       <motion.div style={{ y, opacity, scale }} className="container-x relative">
-        <div className="max-w-[60rem]">
-          <motion.div {...fadeUp(0.05)} className="mb-8 flex flex-wrap items-center gap-3">
-            <span className="glass inline-flex items-center gap-2.5 rounded-full py-1.5 pl-2 pr-4 text-sm text-ink-soft">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="pulse-ring absolute inset-0 rounded-full bg-green" />
-                <span className="relative h-2.5 w-2.5 rounded-full bg-green" />
-              </span>
-              Available for new projects
+        <div className="max-w-[56rem]">
+          <motion.p
+            {...fadeUp(0.05)}
+            className="glass mb-8 inline-flex items-center gap-2.5 rounded-full py-1.5 pl-2 pr-4 text-sm text-ink-soft"
+          >
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="pulse-ring absolute inset-0 rounded-full bg-green" />
+              <span className="relative h-2.5 w-2.5 rounded-full bg-green" />
             </span>
-            <span className="text-sm text-muted">Isabela, Philippines</span>
-          </motion.div>
+            Available for new projects<span className="hidden sm:inline"> · Isabela, Philippines</span>
+          </motion.p>
 
           <SplitText
             as="h1"
@@ -68,20 +62,14 @@ export function Hero() {
             ]}
           />
 
-          <motion.ul {...fadeUp(0.55)} className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-3" aria-label="Roles">
-            {roles.map((role, i) => (
-              <li key={role} className="flex items-center gap-3 text-xs font-medium uppercase tracking-[0.16em] text-green-dark sm:text-sm">
-                {i > 0 && <span className="hidden h-1 w-1 rounded-full bg-green/50 sm:block" aria-hidden="true" />}
-                {role}
-              </li>
-            ))}
-          </motion.ul>
-
-          <motion.p {...fadeUp(0.65)} className="mt-6 max-w-xl text-lg leading-relaxed text-muted text-pretty sm:text-xl">
-            {heroCopy.description}
+          <motion.p {...fadeUp(0.6)} className="mt-8 max-w-xl text-lg leading-relaxed text-muted text-pretty sm:text-xl">
+            I&apos;m Ralph — a <span className="font-medium text-ink">front-end developer</span>,{" "}
+            <span className="font-medium text-ink">UI/UX designer</span> and{" "}
+            <span className="font-medium text-ink">video editor</span>. I build websites and apps that are clear, fast
+            and easy to use.
           </motion.p>
 
-          <motion.div {...fadeUp(0.8)} className="mt-10 flex flex-wrap items-center gap-3">
+          <motion.div {...fadeUp(0.75)} className="mt-10 flex flex-wrap items-center gap-3">
             <Magnetic>
               <a
                 href="#projects"
@@ -105,65 +93,21 @@ export function Hero() {
                 Download résumé
               </a>
             </Magnetic>
-            <div className="ml-1 flex items-center gap-2">
-              {heroSocials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target={s.href.startsWith("mailto") ? undefined : "_blank"}
-                  rel="noreferrer"
-                  aria-label={s.label}
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface/70 text-ink-soft transition-all duration-300 hover:-translate-y-0.5 hover:border-green/40 hover:text-green-dark"
-                >
-                  <SocialIcon platform={platformFromLabel(s.label)} />
-                </a>
-              ))}
-            </div>
           </motion.div>
         </div>
       </motion.div>
 
-      {/* floating profile card (desktop) */}
-      <motion.div
-        style={{ y: cardY }}
-        initial={{ opacity: 0, x: 40 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 1.2, ease: EASE, delay: 1 }}
-        className="absolute bottom-[18%] right-[6%] hidden xl:block"
-      >
-        <motion.div
-          animate={{ y: [0, -10, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-          className="glass flex items-center gap-3 rounded-2xl p-3 pr-5 shadow-[0_20px_60px_-30px_rgba(11,20,16,0.35)]"
-        >
-          <img
-            src={profileImage.src}
-            alt=""
-            className="h-12 w-12 rounded-xl object-cover"
-            onError={(e) => ((e.currentTarget as HTMLImageElement).src = profileImage.fallback)}
-          />
-          <div>
-            <p className="text-sm font-semibold text-ink">Currently</p>
-            <p className="max-w-[15rem] truncate text-xs text-muted">
-              {current.title} · {current.company}
-            </p>
-          </div>
-        </motion.div>
-      </motion.div>
-
-      <motion.div
+      <motion.a
         {...fadeUp(1.1)}
-        className="container-x absolute inset-x-0 bottom-8 flex items-end justify-between"
+        href="#about"
+        className="container-x group absolute inset-x-0 bottom-8 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] text-muted"
       >
-        <a href="#about" className="group flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] text-muted">
-          <span className="relative h-12 w-px overflow-hidden bg-line">
-            <span className="animate-scroll-cue absolute inset-x-0 top-0 h-1/2 bg-green-dark" />
-          </span>
-          Scroll to explore
-          <ArrowDown className="h-3.5 w-3.5 transition-transform group-hover:translate-y-1" />
-        </a>
-        <span className="hidden text-xs uppercase tracking-[0.22em] text-muted sm:block">Portfolio © {new Date().getFullYear()}</span>
-      </motion.div>
+        <span className="relative h-12 w-px overflow-hidden bg-line">
+          <span className="animate-scroll-cue absolute inset-x-0 top-0 h-1/2 bg-green-dark" />
+        </span>
+        Scroll to explore
+        <ArrowDown className="h-3.5 w-3.5 transition-transform group-hover:translate-y-1" />
+      </motion.a>
     </section>
   );
 }
