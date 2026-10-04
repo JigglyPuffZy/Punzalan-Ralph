@@ -1,6 +1,9 @@
 import { MotionConfig } from "framer-motion";
 import { lazy, Suspense, useEffect } from "react";
+import { BackToTop } from "./components/fx/BackToTop";
 import { Cursor } from "./components/fx/Cursor";
+import { SectionDots } from "./components/fx/SectionDots";
+import { SectionFrame } from "./components/fx/SectionFrame";
 import { ScrollProgress } from "./components/fx/ScrollProgress";
 import { About } from "./components/sections/About";
 import { Contact } from "./components/sections/Contact";
@@ -38,13 +41,25 @@ function App() {
           Skip to work
         </a>
         <Navbar />
+        <SectionDots />
+        <BackToTop />
         <main className="relative z-10">
           <Hero />
-          <About />
-          <Experience />
-          <Projects />
-          <Skills />
-          <Workflow />
+          <SectionFrame>
+            <About />
+          </SectionFrame>
+          <SectionFrame sheet>
+            <Experience />
+          </SectionFrame>
+          <SectionFrame>
+            <Projects />
+          </SectionFrame>
+          <SectionFrame sheet>
+            <Skills />
+          </SectionFrame>
+          <SectionFrame exit={false}>
+            <Workflow />
+          </SectionFrame>
           <Contact />
         </main>
         <Footer />

@@ -130,7 +130,11 @@ function ProjectCard({ project, wide, onOpen }: { project: Project; wide: boolea
             wide && "md:grid md:grid-cols-[1.35fr_1fr] md:items-stretch",
           )}
         >
-          <div
+          <motion.div
+            initial={{ clipPath: "inset(0% 0% 100% 0% round 1.3rem)" }}
+            whileInView={{ clipPath: "inset(0% 0% 0% 0% round 1.3rem)" }}
+            viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+            transition={{ duration: 1.2, ease: EASE, delay: 0.1 }}
             className={cn(
               "relative overflow-hidden rounded-[1.3rem] bg-bg",
               wide ? "aspect-[16/10] md:aspect-auto md:min-h-[24rem]" : "aspect-[16/10]",
@@ -139,7 +143,7 @@ function ProjectCard({ project, wide, onOpen }: { project: Project; wide: boolea
             <motion.div style={{ y: mediaY }} className="absolute inset-[-7%_0] transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]">
               <Media project={project} playing={hover} />
             </motion.div>
-          </div>
+          </motion.div>
 
           <div className={cn("flex flex-1 flex-col p-4 sm:p-5", wide && "md:p-8")}>
             <div className="flex flex-wrap items-center gap-2">

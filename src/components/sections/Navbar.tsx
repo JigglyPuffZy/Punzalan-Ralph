@@ -2,35 +2,15 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-
 import { ArrowUpRight, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { brandLogo, contactEmail, navLinks, socialLinks } from "../../data/site";
+import { useActiveSection } from "../../lib/sections";
 import { stopScroll } from "../../lib/scroll";
 import { cn } from "../../lib/utils";
 import { EASE, Magnetic } from "../fx/Motion";
 import { ThemeToggle } from "../ThemeToggle";
 
-const sectionIds = [...navLinks.map((l) => l.href.slice(1)), "workflow"];
-
-function useActiveSection() {
-  const [active, setActive] = useState("home");
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id);
-        });
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, []);
-  return active === "workflow" ? "skills" : active;
-}
-
 export function Navbar() {
-  const active = useActiveSection();
+  const section = useActiveSection();
+  const active = section === "workflow" ? "skills" : section;
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);

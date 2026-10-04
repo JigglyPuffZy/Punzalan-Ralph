@@ -42,8 +42,8 @@ function RoleItem({ role, open, onToggle, index }: { role: ExperienceRole; open:
   return (
     <motion.li
       className="relative min-w-0 pl-10 sm:pl-14"
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 50, x: 40, rotateY: -8, transformPerspective: 1200 }}
+      whileInView={{ opacity: 1, y: 0, x: 0, rotateY: 0, transformPerspective: 1200 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       transition={{ duration: 0.9, ease: EASE, delay: Math.min(index * 0.04, 0.2) }}
     >
