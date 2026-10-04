@@ -148,7 +148,9 @@ function PrinciplesBand() {
 export function About() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const assemble = useTransform(scrollYProgress, [0, 0.14], [0.05, 1], { clamp: true });
+  // particles gather while the section slides into view, so the real photo is ready when it pins
+  const { scrollYProgress: enter } = useScroll({ target: ref, offset: ["start 0.95", "start 0.05"] });
+  const assemble = useTransform(enter, [0, 1], [0.05, 1], { clamp: true });
   const stepValue = useTransform(scrollYProgress, (v) => Math.min(STEPS.length - 1, Math.floor(v * STEPS.length)));
   const [step, setStep] = useState(0);
   useMotionValueEvent(stepValue, "change", (v) => setStep(v));
@@ -182,7 +184,7 @@ export function About() {
                 </p>
               </div>
               <span className="hidden items-center gap-1.5 text-xs text-muted lg:flex">
-                <Sparkles className="h-3.5 w-3.5 text-green" /> Move your cursor over the portrait
+                <Sparkles className="h-3.5 w-3.5 text-green" /> Hover the photo
               </span>
             </div>
           </div>

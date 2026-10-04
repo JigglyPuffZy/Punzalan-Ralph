@@ -13,6 +13,7 @@ uniform float uDuo;
 uniform vec2 uMouse;
 uniform vec3 uDark;
 uniform vec3 uLight;
+uniform float uFade;
 attribute vec3 aTarget;
 attribute vec3 aScatter;
 attribute vec3 aColor;
@@ -35,7 +36,7 @@ void main(){
   float lum = dot(aColor, vec3(0.299, 0.587, 0.114));
   gl_PointSize = uSize * (0.55 + lum * 0.9) * uPixelRatio * (1.0 / -mv.z);
   vColor = mix(aColor, mix(uDark, uLight, lum), uDuo);
-  vAlpha = 0.2 + a * 0.8;
+  vAlpha = (0.2 + a * 0.8) * uFade;
 }
 `;
 
@@ -46,6 +47,44 @@ void main(){
   float d = length(gl_PointCoord - 0.5);
   if (d > 0.5) discard;
   gl_FragColor = vec4(vColor, vAlpha * smoothstep(0.5, 0.38, d));
+}
+`;
+
+const photoVertex = /* glsl */ `
+uniform vec2 uMouse;     // cursor in plane uv space
+uniform float uHover;
+uniform float uWave;
+uniform float uTime;
+varying vec2 vUv;
+void main(){
+  vUv = uv;
+  vec3 p = position;
+  float d = distance(uv, uMouse);
+  p.z += smoothstep(0.35, 0.0, d) * 0.18 * uHover;                    // soft bulge under the cursor
+  p.z += sin(distance(uv, vec2(0.5)) * 18.0 - uTime * 8.0) * 0.04 * uWave; // ripple on step change
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}
+`;
+
+const photoFragment = /* glsl */ `
+uniform sampler2D uTex;
+uniform vec2 uSize;
+uniform vec2 uMouse;
+uniform float uHover;
+uniform float uOpacity;
+varying vec2 vUv;
+float sdRound(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+void main(){
+  vec2 p = (vUv - 0.5) * uSize;
+  float alpha = 1.0 - smoothstep(-0.006, 0.006, sdRound(p, uSize * 0.5, 0.22));
+  // gentle lens + a hint of colour split near the cursor; the photo stays true to life
+  float d = distance(vUv, uMouse);
+  float lens = smoothstep(0.3, 0.0, d) * uHover;
+  vec2 uv = vUv + (vUv - uMouse) * -0.06 * lens;
+  float split = 0.004 * lens;
+  vec3 col = vec3(texture2D(uTex, uv + vec2(split, 0.0)).r, texture2D(uTex, uv).g, texture2D(uTex, uv - vec2(split, 0.0)).b);
+  gl_FragColor = vec4(col, alpha * uOpacity);
+  #include <colorspace_fragment>
 }
 `;
 
@@ -90,10 +129,26 @@ export default function PortraitParticles({
           uMouse: { value: new THREE.Vector2(99, 99) },
           uDark: { value: new THREE.Color("#052e16") },
           uLight: { value: new THREE.Color("#bbf7d0") },
+          uFade: { value: 1 },
         },
       });
       let points: THREE.Points | null = null;
-      let planeH = 3.4;
+      let photo: THREE.Mesh | null = null;
+      const photoMat = new THREE.ShaderMaterial({
+        vertexShader: photoVertex,
+        fragmentShader: photoFragment,
+        transparent: true,
+        uniforms: {
+          uTex: { value: null as THREE.Texture | null },
+          uSize: { value: new THREE.Vector2(1, 1) },
+          uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+          uHover: { value: 0 },
+          uWave: { value: 0 },
+          uTime: { value: 0 },
+          uOpacity: { value: 0 },
+        },
+      });
+      const planeH = 3.4;
 
       // sample the photo into particles
       const img = new Image();
@@ -144,6 +199,17 @@ export default function PortraitParticles({
         geo.setAttribute("aRand", new THREE.BufferAttribute(rand, 1));
         points = new THREE.Points(geo, material);
         group.add(points);
+
+        // the real photo, shown crisp once the particles have arrived
+        const tex = new THREE.Texture(img);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        tex.needsUpdate = true;
+        photoMat.uniforms.uTex.value = tex;
+        (photoMat.uniforms.uSize.value as THREE.Vector2).set(planeW, planeH);
+        photo = new THREE.Mesh(new THREE.PlaneGeometry(planeW, planeH, 64, 64), photoMat);
+        photo.position.z = 0.02;
+        group.add(photo);
       };
       img.src = src;
 
@@ -161,7 +227,7 @@ export default function PortraitParticles({
       window.addEventListener("pointermove", onMove, { passive: true });
       canvasRef.current?.addEventListener("pointerleave", onLeave);
 
-      const DUO = [0, 0.9, 0.55, 1, 0.2];
+      const DUO = [0, 0, 0, 0, 0]; // keep the real colours
       let lastStep = -1;
       return {
         resize(width, height) {
@@ -185,13 +251,32 @@ export default function PortraitParticles({
           else smoothMouse.lerp(mouse, Math.min(1, dt * 8));
           (u.uMouse.value as THREE.Vector2).copy(smoothMouse);
           const a = u.uAssemble.value as number;
-          group.rotation.y = (1 - a) * 0.9 + (mouse.x < 50 ? mouse.x * 0.04 : 0);
-          group.rotation.x = (mouse.y < 50 ? -mouse.y * 0.04 : 0);
+          // particles → photo handover
+          const handover = THREE.MathUtils.smoothstep(a, 0.8, 0.98);
+          const pu = photoMat.uniforms;
+          pu.uOpacity.value = handover;
+          u.uFade.value = 1 - handover;
+          u.uSize.value = (mobile ? 44 : 40) * (1 - handover * 0.6);
+          if (points) points.visible = handover < 0.999;
+          pu.uTime.value = time;
+          pu.uWave.value = u.uWave.value;
+          // cursor in photo uv
+          const pw = (photoMat.uniforms.uSize.value as THREE.Vector2).x;
+          const over = mouse.x < 50 && Math.abs(mouse.x) < pw / 2 + 0.3 && Math.abs(mouse.y) < planeH / 2 + 0.3;
+          pu.uHover.value += ((over ? 1 : 0) - pu.uHover.value) * Math.min(1, dt * 5);
+          if (over) (pu.uMouse.value as THREE.Vector2).set(mouse.x / pw + 0.5, mouse.y / planeH + 0.5);
+          const ty = (1 - a) * 0.9 + (mouse.x < 50 ? mouse.x * 0.06 : 0);
+          const tx = mouse.y < 50 ? -mouse.y * 0.06 : 0;
+          group.rotation.y += (ty - group.rotation.y) * Math.min(1, dt * 4);
+          group.rotation.x += (tx - group.rotation.x) * Math.min(1, dt * 4);
           renderer.render(scene, camera);
         },
         dispose() {
           window.removeEventListener("pointermove", onMove);
           points?.geometry.dispose();
+          photo?.geometry.dispose();
+          (photoMat.uniforms.uTex.value as THREE.Texture | null)?.dispose();
+          photoMat.dispose();
           material.dispose();
         },
       };

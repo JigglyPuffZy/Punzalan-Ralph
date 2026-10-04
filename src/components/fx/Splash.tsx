@@ -1,20 +1,25 @@
 import { animate, AnimatePresence, motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import { brandLogo } from "../../data/site";
 import { introMode, markIntroDone } from "../../lib/intro";
 import { scrollToTarget, stopScroll } from "../../lib/scroll";
-import { EASE } from "./Motion";
 
-const NAME = "Ralph Punzalan";
-const ROLES = ["Front-end developer", "UI/UX designer", "Video editor"];
+/**
+ * Cinematic intro, in the spirit of a streaming-service ident:
+ *  1. a giant "R" draws itself in light,
+ *  2. the name tracks in underneath while the page loads,
+ *  3. ribbons of green light burst out of the letter,
+ *  4. the camera dives through the R — its shape becomes a window that grows to reveal the site.
+ */
 
-/** Resolves when web fonts, the page itself and the 3D scene chunk are ready. */
+const BG = "#050806";
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+const EASE_DIVE = [0.7, 0, 0.84, 0] as const;
+const RIBBON_COLORS = ["#22c55e", "#4ade80", "#16a34a", "#bef264", "#86efac", "#15803d", "#ffffff", "#a3e635"];
+
 function loadSignals(onStep: (share: number) => void) {
   const tasks: Promise<unknown>[] = [
     document.fonts?.ready ?? Promise.resolve(),
-    document.readyState === "complete"
-      ? Promise.resolve()
-      : new Promise((r) => window.addEventListener("load", r, { once: true })),
+    document.readyState === "complete" ? Promise.resolve() : new Promise((r) => window.addEventListener("load", r, { once: true })),
     import("../three/Scene"),
   ];
   let finished = 0;
@@ -28,14 +33,30 @@ function loadSignals(onStep: (share: number) => void) {
   );
 }
 
+type Phase = "draw" | "burst" | "dive";
+
 export function Splash() {
   const mode = useMemo(introMode, []);
-  const [visible, setVisible] = useState(mode !== "none");
-  const [roleIndex, setRoleIndex] = useState(0);
-  const progress = useMotionValue(0);
-  const percent = useTransform(progress, (v) => String(Math.round(v)).padStart(3, "0"));
-  const barScale = useTransform(progress, [0, 100], [0, 1]);
   const full = mode === "full";
+  const [visible, setVisible] = useState(mode !== "none");
+  const [phase, setPhase] = useState<Phase>("draw");
+  const [size, setSize] = useState(() => (typeof window === "undefined" ? 300 : Math.min(window.innerWidth * 0.55, window.innerHeight * 0.5, 420)));
+  const progress = useMotionValue(0);
+  const percent = useTransform(progress, (v) => `${Math.round(v)}%`);
+  const bar = useTransform(progress, [0, 100], [0, 1]);
+
+  const ribbons = useMemo(
+    () =>
+      Array.from({ length: 46 }, (_, i) => ({
+        x: (Math.random() - 0.5) * 2.2,
+        w: 2 + Math.random() * 10,
+        h: 0.6 + Math.random() * 0.9,
+        color: RIBBON_COLORS[i % RIBBON_COLORS.length],
+        delay: Math.random() * 0.35,
+        opacity: 0.35 + Math.random() * 0.65,
+      })),
+    [],
+  );
 
   useEffect(() => {
     document.getElementById("boot")?.remove();
@@ -43,178 +64,230 @@ export function Splash() {
       markIntroDone();
       return;
     }
-    // lock scrolling and start from the top
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     document.documentElement.style.overflow = "hidden";
     const raf = requestAnimationFrame(() => stopScroll(true));
     window.scrollTo(0, 0);
+    const onResize = () => setSize(Math.min(window.innerWidth * 0.55, window.innerHeight * 0.5, 420));
+    window.addEventListener("resize", onResize);
 
-    const minTime = full ? 2400 : 700;
-    const maxTime = full ? 6000 : 2500;
+    const minTime = full ? 2900 : 600;
+    const maxTime = full ? 6500 : 2500;
     const started = performance.now();
     let target = 0;
-    let finished = false;
     let anim = animate(progress, 0);
-
     const push = (to: number, duration: number) => {
       target = Math.max(target, to);
       anim.stop();
       anim = animate(progress, target, { duration, ease: [0.33, 1, 0.68, 1] });
     };
-    // creep forward on its own so the counter never looks frozen
-    push(full ? 30 : 60, full ? 1.2 : 0.4);
+    push(full ? 35 : 70, full ? 1.4 : 0.4);
 
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let finished = false;
     const finish = () => {
       if (finished) return;
       finished = true;
       const wait = Math.max(0, minTime - (performance.now() - started));
-      setTimeout(() => {
-        push(100, full ? 0.6 : 0.25);
+      timers.push(
         setTimeout(() => {
-          markIntroDone(); // hero starts its entrance as the curtain lifts
-          setVisible(false);
-        }, full ? 750 : 300);
-      }, wait);
+          push(100, 0.45);
+          timers.push(setTimeout(() => setPhase("burst"), full ? 450 : 150));
+          timers.push(
+            setTimeout(() => {
+              setPhase("dive");
+              markIntroDone(); // hero starts animating while it is revealed
+            }, full ? 1150 : 450),
+          );
+          timers.push(setTimeout(() => setVisible(false), full ? 2350 : 1500));
+        }, wait),
+      );
     };
-
-    loadSignals((share) => push(30 + share * 60, 0.8)).then(finish);
-    const safety = setTimeout(finish, maxTime);
-    const roles = full ? setInterval(() => setRoleIndex((i) => (i + 1) % ROLES.length), 650) : undefined;
+    loadSignals((share) => push(35 + share * 55, 0.8)).then(finish);
+    timers.push(setTimeout(finish, maxTime));
 
     return () => {
       cancelAnimationFrame(raf);
-      clearTimeout(safety);
-      if (roles) clearInterval(roles);
+      timers.forEach(clearTimeout);
+      window.removeEventListener("resize", onResize);
       anim.stop();
     };
   }, [mode, full, progress]);
 
-  const handleExitComplete = () => {
+  const restoreScroll = () => {
     document.documentElement.style.overflow = "";
     stopScroll(false);
     scrollToTarget(0);
   };
 
+  // shared letter geometry so the outline, fill and the mask "window" line up exactly
+  const letter = {
+    x: "50%",
+    y: "50%",
+    textAnchor: "middle" as const,
+    dominantBaseline: "central" as const,
+    fontFamily: "'Inter Tight', Inter, system-ui, sans-serif",
+    fontWeight: 800,
+    fontSize: size,
+  };
+  // dive through the R's stem so the screen never fills with the letter's dark bowl
+  const diveOrigin = { transformBox: "fill-box" as const, transformOrigin: "24% 58%" };
+  const drawLength = size * 9;
+
   return (
-    <AnimatePresence onExitComplete={handleExitComplete}>
+    <AnimatePresence onExitComplete={restoreScroll}>
       {visible && (
         <motion.div
           key="splash"
           role="status"
           aria-live="polite"
           aria-label="Loading portfolio"
-          className="fixed inset-0 z-[200] overflow-hidden"
-          exit={{ pointerEvents: "none" }}
+          className="fixed inset-0 z-[200]"
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          style={{ pointerEvents: phase === "dive" ? "none" : "auto" }}
         >
-          {/* green curtain that trails the dark one for a layered lift */}
-          <motion.div
-            className="absolute inset-0 bg-green"
-            initial={{ clipPath: "inset(0% 0% 0% 0% round 0px)" }}
-            exit={{ clipPath: "inset(0% 0% 100% 0% round 0 0 48px 48px)" }}
-            transition={{ duration: 1, ease: [0.76, 0, 0.24, 1], delay: 0.12 }}
-          />
-          <motion.div
-            className="absolute inset-0 flex flex-col bg-[#0b1410] text-white"
-            initial={{ clipPath: "inset(0% 0% 0% 0% round 0px)" }}
-            exit={{ clipPath: "inset(0% 0% 100% 0% round 0 0 48px 48px)" }}
-            transition={{ duration: 0.95, ease: [0.76, 0, 0.24, 1] }}
-          >
-            {/* soft glow + grid */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-green/20 blur-[90px]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(ellipse_60%_55%_at_50%_50%,black,transparent_75%)]"
-            />
-
-            <motion.div
-              className="relative flex flex-1 flex-col items-center justify-center px-6 text-center"
-              exit={{ y: -60, opacity: 0 }}
-              transition={{ duration: 0.5, ease: EASE }}
-            >
-              {/* logo with drawing ring */}
-              <div className="relative h-[clamp(5rem,18vw,7.5rem)] w-[clamp(5rem,18vw,7.5rem)]">
-                <svg viewBox="0 0 120 120" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
-                  <circle cx="60" cy="60" r="56" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="2" />
-                  <motion.circle
-                    cx="60"
-                    cy="60"
-                    r="56"
-                    fill="none"
-                    stroke="#22c55e"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    style={{ pathLength: barScale }}
-                  />
-                </svg>
-                <motion.img
-                  src={brandLogo.src}
-                  alt=""
-                  className="absolute inset-[14%] h-[72%] w-[72%] rounded-full object-cover"
-                  initial={{ scale: 0.4, opacity: 0, rotate: -30 }}
-                  animate={{ scale: 1, opacity: 1, rotate: 0 }}
-                  transition={{ type: "spring", stiffness: 180, damping: 16, delay: 0.1 }}
-                />
-              </div>
-
-              {/* name, letter by letter */}
-              <h1 className="mt-8 flex flex-wrap justify-center overflow-hidden font-display text-[clamp(2.25rem,9vw,5.5rem)] font-semibold leading-none tracking-[-0.045em]">
-                {NAME.split("").map((ch, i) => (
-                  <motion.span
-                    key={i}
-                    className="inline-block"
-                    initial={{ y: "110%", opacity: 0 }}
-                    animate={{ y: "0%", opacity: 1 }}
-                    transition={{ duration: 0.8, ease: EASE, delay: (full ? 0.25 : 0.05) + i * (full ? 0.035 : 0.012) }}
-                  >
-                    {ch === " " ? " " : ch}
-                  </motion.span>
-                ))}
-                <motion.span
-                  className="text-green"
+          <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
+            <defs>
+              <mask id="splash-window">
+                <rect width="100%" height="100%" fill="white" />
+                <motion.text
+                  {...letter}
+                  fill="black"
+                  style={diveOrigin}
                   initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 14, delay: full ? 0.85 : 0.2 }}
+                  animate={phase === "dive" ? { scale: [1, 1.15, 70] } : { scale: 0 }}
+                  transition={phase === "dive" ? { duration: 1.25, times: [0, 0.18, 1], ease: EASE_DIVE } : { duration: 0 }}
                 >
-                  .
-                </motion.span>
-              </h1>
+                  R
+                </motion.text>
+              </mask>
+              <linearGradient id="splash-stroke" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#bef264" />
+                <stop offset="50%" stopColor="#22c55e" />
+                <stop offset="100%" stopColor="#15803d" />
+              </linearGradient>
+              <radialGradient id="splash-glow">
+                <stop offset="0%" stopColor="#22c55e" stopOpacity="0.35" />
+                <stop offset="70%" stopColor="#22c55e" stopOpacity="0" />
+              </radialGradient>
+            </defs>
 
-              {/* rotating role */}
-              <div className="mt-5 h-7 overflow-hidden text-sm font-medium uppercase tracking-[0.24em] text-white/60 sm:text-base">
-                <AnimatePresence mode="wait">
-                  <motion.p
-                    key={roleIndex}
-                    initial={{ y: "100%", opacity: 0 }}
-                    animate={{ y: "0%", opacity: 1 }}
-                    exit={{ y: "-100%", opacity: 0 }}
-                    transition={{ duration: 0.35, ease: EASE }}
-                  >
-                    {ROLES[roleIndex]}
-                  </motion.p>
-                </AnimatePresence>
-              </div>
-            </motion.div>
+            {/* the dark screen, with an R-shaped window that opens during the dive */}
+            <rect width="100%" height="100%" fill={BG} mask="url(#splash-window)" />
+            <motion.circle
+              cx="50%"
+              cy="50%"
+              r={size * 0.9}
+              fill="url(#splash-glow)"
+              initial={{ opacity: 0, scale: 0.6 }}
+              animate={{ opacity: phase === "dive" ? 0 : 1, scale: phase === "burst" ? 1.3 : 1 }}
+              transition={{ duration: 0.8, ease: EASE_OUT }}
+              style={{ transformBox: "fill-box", transformOrigin: "center" }}
+            />
 
-            {/* footer: counter + bar */}
-            <motion.div
-              className="relative px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-10 sm:pb-10"
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
+            {/* 1. outline draws in */}
+            <motion.text
+              {...letter}
+              fill="none"
+              stroke="url(#splash-stroke)"
+              strokeWidth={Math.max(1.5, size / 160)}
+              strokeDasharray={drawLength}
+              initial={{ strokeDashoffset: drawLength, opacity: 1 }}
+              animate={{ strokeDashoffset: 0, opacity: phase === "dive" ? 0 : 1 }}
+              transition={{
+                strokeDashoffset: { duration: full ? 1.8 : 0.5, ease: [0.65, 0, 0.35, 1], delay: 0.15 },
+                opacity: { duration: 0.2 },
+              }}
             >
-              <div className="flex items-end justify-between gap-4">
-                <span className="text-xs uppercase tracking-[0.22em] text-white/50">Loading portfolio</span>
-                <span className="font-display text-[clamp(2.5rem,10vw,6rem)] font-semibold leading-none tracking-[-0.04em] tabular-nums">
-                  <motion.span>{percent}</motion.span>
-                  <span className="text-green">%</span>
-                </span>
-              </div>
-              <div className="mt-4 h-[2px] w-full overflow-hidden rounded-full bg-white/10">
-                <motion.div style={{ scaleX: barScale }} className="h-full origin-left bg-gradient-to-r from-green-dark via-green to-lime" />
-              </div>
+              R
+            </motion.text>
+            {/* 2. then fills with light */}
+            <motion.text
+              {...letter}
+              fill="url(#splash-stroke)"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: phase === "dive" ? 0 : 1 }}
+              transition={{ duration: phase === "dive" ? 0.15 : 0.9, delay: phase === "dive" ? 0 : full ? 1.35 : 0.35 }}
+              style={{ filter: "drop-shadow(0 0 24px rgba(34,197,94,0.45))" }}
+            >
+              R
+            </motion.text>
+          </svg>
+
+          {/* 3. light ribbons burst out of the letter */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+            style={{ width: size * 1.2, height: size * 1.4 }}
+          >
+            <motion.div
+              className="absolute inset-0"
+              style={{ transformOrigin: "30% 55%" }}
+              animate={phase === "dive" ? { scale: 14, opacity: 0 } : { scale: 1, opacity: 1 }}
+              transition={phase === "dive" ? { duration: 1.1, ease: EASE_DIVE } : { duration: 0 }}
+            >
+              {ribbons.map((r, i) => (
+                <motion.span
+                  key={i}
+                  className="absolute top-1/2 rounded-full"
+                  style={{
+                    left: `${50 + r.x * 25}%`,
+                    width: r.w,
+                    height: `${r.h * 100}%`,
+                    marginTop: `-${r.h * 50}%`,
+                    background: `linear-gradient(to bottom, transparent, ${r.color}, transparent)`,
+                    mixBlendMode: "screen",
+                  }}
+                  initial={{ scaleY: 0, opacity: 0 }}
+                  animate={
+                    phase === "draw"
+                      ? { scaleY: 0, opacity: 0 }
+                      : { scaleY: [0, 1.2, 1], opacity: [0, r.opacity, r.opacity * 0.8], x: [0, (r.x * size) / 6] }
+                  }
+                  transition={{ duration: 0.7, delay: r.delay, ease: EASE_OUT }}
+                />
+              ))}
             </motion.div>
+          </div>
+
+          {/* name + loading */}
+          <motion.div
+            className="pointer-events-none absolute inset-x-0 flex flex-col items-center px-6 text-center"
+            style={{ top: `calc(50% + ${size * 0.62}px)` }}
+            animate={{ opacity: phase === "draw" ? 1 : 0, y: phase === "draw" ? 0 : 20 }}
+            transition={{ duration: 0.4 }}
+          >
+            <motion.p
+              className="font-display text-[clamp(1rem,3.4vw,1.6rem)] font-semibold uppercase text-white"
+              initial={{ opacity: 0, letterSpacing: "1em", filter: "blur(8px)" }}
+              animate={{ opacity: 1, letterSpacing: "0.32em", filter: "blur(0px)" }}
+              transition={{ duration: full ? 1.6 : 0.4, ease: EASE_OUT, delay: full ? 0.9 : 0.1 }}
+            >
+              Ralph Punzalan
+            </motion.p>
+            <motion.p
+              className="mt-3 text-[11px] uppercase tracking-[0.3em] text-white/45 sm:text-xs"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: full ? 1.6 : 0.2 }}
+            >
+              Developer · Designer · Editor
+            </motion.p>
+          </motion.div>
+
+          <motion.div
+            className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-10 sm:pb-8"
+            animate={{ opacity: phase === "draw" ? 1 : 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.24em] text-white/40">
+              <span>Loading portfolio</span>
+              <motion.span className="tabular-nums text-white/70">{percent}</motion.span>
+            </div>
+            <div className="mt-3 h-px w-full overflow-hidden bg-white/10">
+              <motion.div style={{ scaleX: bar }} className="h-full origin-left bg-gradient-to-r from-green-dark via-green to-lime" />
+            </div>
           </motion.div>
         </motion.div>
       )}
