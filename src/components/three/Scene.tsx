@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { isIntroDone } from "../../lib/intro";
 import { getScrollVelocity, prefersReducedMotion } from "../../lib/scroll";
 import { blobFragment, blobVertex, pointsFragment, pointsVertex } from "./shaders";
 
@@ -245,7 +246,7 @@ export default function Scene() {
       const k = 1 - Math.pow(0.0015, dt); // frame-rate independent easing
       live.x = lerp(live.x, tx, k);
       live.y = lerp(live.y, ty, k);
-      live.s = lerp(live.s, ts, k * 0.9);
+      live.s = lerp(live.s, isIntroDone() ? ts : 0, k * 0.9); // grows in once the splash lifts
       live.spin = lerp(live.spin, pose.spin, k);
       live.o = lerp(live.o, mobile ? Math.min(pose.o, 0.85) : pose.o, k);
       canvas.style.opacity = live.o.toFixed(3);

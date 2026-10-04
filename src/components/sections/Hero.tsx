@@ -2,11 +2,12 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { useRef } from "react";
 import { resumeDownloadName, resumePdfUrl } from "../../data/site";
+import { useIntroDone } from "../../lib/intro";
 import { EASE, Magnetic, SplitText } from "../fx/Motion";
 
-const fadeUp = (delay: number) => ({
+const fadeUp = (delay: number, play: boolean) => ({
   initial: { opacity: 0, y: 24, filter: "blur(6px)" },
-  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+  animate: play ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined,
   transition: { duration: 1, ease: EASE, delay },
 });
 
@@ -15,6 +16,7 @@ const fadeUp = (delay: number) => ({
  * Everything else (socials, current role, stats) lives further down the page.
  */
 export function Hero() {
+  const ready = useIntroDone();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [0, -140]);
@@ -39,7 +41,7 @@ export function Hero() {
       <motion.div style={{ y, opacity, scale }} className="container-x relative">
         <div className="max-w-[56rem]">
           <motion.p
-            {...fadeUp(0.05)}
+            {...fadeUp(0.05, ready)}
             className="glass mb-8 inline-flex items-center gap-2.5 rounded-full py-1.5 pl-2 pr-4 text-sm text-ink-soft"
           >
             <span className="relative flex h-2.5 w-2.5">
@@ -51,8 +53,8 @@ export function Hero() {
 
           <SplitText
             as="h1"
-            immediate
-            delay={0.12}
+            play={ready}
+            delay={0.25}
             stagger={0.05}
             className="font-display text-[clamp(2.75rem,7.4vw,6.4rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-ink text-balance"
             segments={[
@@ -62,14 +64,14 @@ export function Hero() {
             ]}
           />
 
-          <motion.p {...fadeUp(0.6)} className="mt-8 max-w-xl text-lg leading-relaxed text-muted text-pretty sm:text-xl">
+          <motion.p {...fadeUp(0.6, ready)} className="mt-8 max-w-xl text-lg leading-relaxed text-muted text-pretty sm:text-xl">
             I&apos;m Ralph — a <span className="font-medium text-ink">front-end developer</span>,{" "}
             <span className="font-medium text-ink">UI/UX designer</span> and{" "}
             <span className="font-medium text-ink">video editor</span>. I build websites and apps that are clear, fast
             and easy to use.
           </motion.p>
 
-          <motion.div {...fadeUp(0.75)} className="mt-10 flex flex-wrap items-center gap-3">
+          <motion.div {...fadeUp(0.75, ready)} className="mt-10 flex flex-wrap items-center gap-3">
             <Magnetic>
               <a
                 href="#projects"
@@ -98,7 +100,7 @@ export function Hero() {
       </motion.div>
 
       <motion.a
-        {...fadeUp(1.1)}
+        {...fadeUp(1.1, ready)}
         href="#about"
         className="container-x group absolute inset-x-0 bottom-8 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] text-muted"
       >

@@ -4,6 +4,7 @@ import { BackToTop } from "./components/fx/BackToTop";
 import { Cursor } from "./components/fx/Cursor";
 import { SectionDots } from "./components/fx/SectionDots";
 import { SectionFrame } from "./components/fx/SectionFrame";
+import { Splash } from "./components/fx/Splash";
 import { ScrollProgress } from "./components/fx/ScrollProgress";
 import { About } from "./components/sections/About";
 import { Contact } from "./components/sections/Contact";
@@ -32,6 +33,7 @@ function App() {
         <Suspense fallback={null}>
           <Scene />
         </Suspense>
+        <Splash />
         <ScrollProgress />
         <Cursor />
         <a

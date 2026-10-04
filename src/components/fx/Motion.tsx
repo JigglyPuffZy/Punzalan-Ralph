@@ -61,6 +61,7 @@ export function SplitText({
   delay = 0,
   stagger = 0.045,
   immediate = false,
+  play,
   as: Tag = "span",
 }: {
   segments: TextSegment[];
@@ -68,11 +69,13 @@ export function SplitText({
   delay?: number;
   stagger?: number;
   immediate?: boolean;
+  /** when given, controls playback directly (e.g. wait for the splash screen) */
+  play?: boolean;
   as?: "span" | "h1" | "h2" | "h3" | "p";
 }) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
-  const show = immediate || inView;
+  const show = play ?? (immediate || inView);
   let index = 0;
 
   return (
