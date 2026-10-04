@@ -1,9 +1,10 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
+import { Check } from "lucide-react";
 import { useRef, useState } from "react";
 import { sectionHeaders } from "../../data/site";
 import { workflowPanels } from "../../data/workflow";
 import { cn } from "../../lib/utils";
-import { EASE, Reveal, SectionHeader } from "../fx/Motion";
+import { EASE, Eyebrow, Reveal, SectionHeader } from "../fx/Motion";
 
 type PanelId = (typeof workflowPanels)[number]["id"];
 
@@ -70,11 +71,11 @@ function PinnedStory({ panelId }: { panelId: PanelId }) {
                 >
                   <span
                     className={cn(
-                      "flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold tabular-nums transition-colors duration-500",
-                      i < index ? "bg-green text-ink" : i === index ? "bg-ink text-bg" : "border border-line text-muted",
+                      "flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-500",
+                      i < index ? "bg-green text-ink" : i === index ? "bg-ink text-green" : "border border-line text-muted",
                     )}
                   >
-                    {s.step}
+                    {i < index ? <Check className="h-4 w-4" /> : <s.icon className="h-4 w-4" />}
                   </span>
                   <span className="font-display text-lg font-medium tracking-tight text-ink">{s.title}</span>
                 </div>
@@ -104,11 +105,8 @@ function PinnedStory({ panelId }: { panelId: PanelId }) {
                     >
                       <Icon className="h-7 w-7" />
                     </motion.span>
-                    <span className="text-outline font-display text-[9rem] font-semibold leading-[0.8] tracking-tighter">
-                      {step.step}
-                    </span>
                   </div>
-                  <p className="mt-6 text-xs font-semibold uppercase tracking-[0.22em] text-green-dark">{step.tag}</p>
+                  <Eyebrow className="mt-8">{step.tag}</Eyebrow>
                   <h3 className="mt-2 font-display text-5xl font-semibold tracking-[-0.035em] text-ink">{step.title}</h3>
                   <p className="mt-4 max-w-lg text-lg leading-relaxed text-muted">{step.description}</p>
                 </motion.div>
@@ -147,7 +145,7 @@ function StepList({ panelId }: { panelId: PanelId }) {
             </span>
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-green-dark">
-                {s.step} · {s.tag}
+                {s.tag}
               </p>
               <h3 className="mt-1 font-display text-xl font-semibold tracking-tight text-ink">{s.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{s.description}</p>
@@ -167,7 +165,7 @@ export function Workflow() {
   return (
     <section id="workflow" className="relative z-10 pt-28 sm:pt-40 lg:pb-0 pb-28">
       <div className="container-x flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-        <SectionHeader index="05" eyebrow={h.eyebrow} lead={h.titleLead} accent={`${h.titleAccent}.`} subtitle={h.subtitle} />
+        <SectionHeader eyebrow={h.eyebrow} lead={h.titleLead} accent={`${h.titleAccent}.`} subtitle={h.subtitle} />
         <Reveal delay={0.2} className="shrink-0">
           <PanelTabs value={panelId} onChange={setPanelId} />
           <p className="mt-3 text-sm text-muted lg:text-right">{panel.description}</p>

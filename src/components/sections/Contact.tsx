@@ -21,7 +21,7 @@ function RotatingQuote() {
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={{ opacity: 0, y: -20, filter: "blur(6px)" }}
           transition={{ duration: 0.6, ease: EASE }}
-          className="font-serif-accent text-xl text-muted sm:text-2xl"
+          className="font-display text-xl font-medium tracking-tight text-muted sm:text-2xl"
         >
           “{contactQuotes[i]}”
         </motion.p>
@@ -57,7 +57,7 @@ export function Contact() {
         <div aria-hidden="true" className="bg-grid absolute inset-0 opacity-60" />
         <div className="relative text-center">
           <SectionHeader
-            index="06"
+           
             eyebrow={h.eyebrow}
             lead={h.titleLead}
             accent={h.titleAccent}

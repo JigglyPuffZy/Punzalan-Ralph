@@ -59,7 +59,7 @@ export function Hero() {
             className="font-display text-[clamp(2.75rem,7.4vw,6.4rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-ink text-balance"
             segments={[
               { text: "Building digital products that" },
-              { text: "look refined", className: "font-serif-accent text-gradient pr-[0.06em]" },
+              { text: "look refined", className: "text-gradient" },
               { text: "and work seamlessly." },
             ]}
           />

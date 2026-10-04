@@ -2,7 +2,6 @@ import { MotionConfig } from "framer-motion";
 import { lazy, Suspense, useEffect } from "react";
 import { BackToTop } from "./components/fx/BackToTop";
 import { Cursor } from "./components/fx/Cursor";
-import { SectionDots } from "./components/fx/SectionDots";
 import { SectionFrame } from "./components/fx/SectionFrame";
 import { Splash } from "./components/fx/Splash";
 import { ScrollProgress } from "./components/fx/ScrollProgress";
@@ -43,7 +42,6 @@ function App() {
           Skip to work
         </a>
         <Navbar />
-        <SectionDots />
         <BackToTop />
         <main className="relative z-10">
           <Hero />

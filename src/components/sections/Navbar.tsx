@@ -140,8 +140,7 @@ export function Navbar() {
                     exit={{ y: "110%" }}
                     transition={{ duration: 0.7, ease: EASE, delay: 0.15 + i * 0.06 }}
                   >
-                    <span className="text-sm font-medium tabular-nums text-green">0{i + 1}</span>
-                    <span className={active === link.href.slice(1) ? "font-serif-accent text-green" : ""}>
+                    <span className={active === link.href.slice(1) ? "text-green" : ""}>
                       {link.label}
                     </span>
                   </motion.a>

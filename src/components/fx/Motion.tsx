@@ -292,10 +292,34 @@ export function Counter({ value, className }: { value: string; className?: strin
 }
 
 /* ------------------------------------------------------------------ */
+/* Typography tokens shared by every section                           */
+/* ------------------------------------------------------------------ */
+/** Section title: same face, size and tracking everywhere. */
+export const TITLE_CLASS =
+  "font-display text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-ink text-balance";
+/** Accent word inside a title: same font, just the brand gradient. */
+export const ACCENT_CLASS = "text-gradient";
+
+/** Small label above a title. */
+export function Eyebrow({ children, className, inverted = false }: { children: ReactNode; className?: string; inverted?: boolean }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[13px] font-medium",
+        inverted ? "border-white/15 bg-white/5 text-white/80" : "border-green/20 bg-green-pale/80 text-green-dark",
+        className,
+      )}
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-green" aria-hidden="true" />
+      {children}
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Section header                                                      */
 /* ------------------------------------------------------------------ */
 export function SectionHeader({
-  index,
   eyebrow,
   lead,
   accent,
@@ -304,7 +328,7 @@ export function SectionHeader({
   align = "left",
   className,
 }: {
-  index: string;
+  index?: string;
   eyebrow: string;
   lead: string;
   accent: string;
@@ -316,47 +340,25 @@ export function SectionHeader({
   const centered = align === "center";
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const titleY = useTransform(scrollYProgress, [0, 1], [36, -36]);
-  const ghostX = useTransform(scrollYProgress, [0, 1], ["18%", "-12%"]);
-  const ghostOpacity = useTransform(scrollYProgress, [0, 0.35, 0.8, 1], [0, 1, 1, 0]);
+  const titleY = useTransform(scrollYProgress, [0, 1], [24, -24]);
   return (
     <div ref={ref} className={cn("relative", centered && "mx-auto text-center", className)}>
-      {!centered && (
-        <motion.span
-          aria-hidden="true"
-          style={{ x: ghostX, opacity: ghostOpacity }}
-          className="text-outline pointer-events-none absolute -top-10 left-[55%] hidden select-none font-display text-[13rem] font-semibold leading-none tracking-[-0.06em] lg:block"
-        >
-          {index}
-        </motion.span>
-      )}
-      <Reveal className={cn("mb-6 flex items-center gap-3", centered && "justify-center")} y={12}>
-        <span className="font-display text-xs font-semibold tabular-nums text-green-dark">{index}</span>
-        <motion.span
-          className="h-px w-10 origin-left bg-green/60"
-          initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1, ease: EASE, delay: 0.2 }}
-        />
-        <span className="text-xs font-semibold uppercase tracking-[0.22em] text-muted">{eyebrow}</span>
+      <Reveal className={cn("mb-5 flex", centered && "justify-center")} y={12}>
+        <Eyebrow>{eyebrow}</Eyebrow>
       </Reveal>
       <motion.div style={{ y: titleY }}>
-      <SplitText
-        as="h2"
-        className={cn(
-          "font-display text-[clamp(2.4rem,6vw,5rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-ink text-balance",
-          centered && "mx-auto",
-        )}
-        segments={[
-          { text: lead },
-          { text: accent, className: "font-serif-accent text-gradient pr-1" },
-          ...(trailing ? [{ text: trailing }] : []),
-        ]}
-      />
+        <SplitText
+          as="h2"
+          className={cn(TITLE_CLASS, centered && "mx-auto")}
+          segments={[
+            { text: lead },
+            { text: accent, className: ACCENT_CLASS },
+            ...(trailing ? [{ text: trailing }] : []),
+          ]}
+        />
       </motion.div>
       {subtitle && (
-        <Reveal delay={0.25} className={cn("mt-6 max-w-xl", centered && "mx-auto")}>
+        <Reveal delay={0.2} className={cn("mt-5 max-w-xl", centered && "mx-auto")}>
           <p className="text-lg leading-relaxed text-muted text-pretty">{subtitle}</p>
         </Reveal>
       )}

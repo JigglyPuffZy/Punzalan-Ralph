@@ -1,21 +1,18 @@
 import type { MotionValue } from "framer-motion";
-import { useRef, type MutableRefObject } from "react";
+import { useRef } from "react";
 import * as THREE from "three";
 import { cssColor, useWebGL } from "./useWebGL";
 
 /**
  * A glowing path through 3D space with one "station" per role.
- * The camera travels along it as `progress` goes 0 → 1; HTML labels passed in
- * `labelRefs` are pinned to each station every frame.
+ * The camera travels along it as `progress` goes 0 → 1. Used as a quiet backdrop.
  */
 export default function CareerPath({
   count,
   progress,
-  labelRefs,
 }: {
   count: number;
   progress: MotionValue<number>;
-  labelRefs: MutableRefObject<(HTMLElement | null)[]>;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -81,12 +78,8 @@ export default function CareerPath({
 
       const discGeo = track(new THREE.CylinderGeometry(0.85, 0.85, 0.06, 48));
       const ringGeo = track(new THREE.TorusGeometry(1.05, 0.025, 8, 80));
-      const beamGeo = track(new THREE.CylinderGeometry(0.012, 0.012, 2.6, 6));
-      const orbGeo = track(new THREE.IcosahedronGeometry(0.16, 2));
       const discMat = track(new THREE.MeshStandardMaterial({ color: dark ? 0x0e1512 : 0xffffff, roughness: 0.35, metalness: 0.1 }));
       const ringMat = track(new THREE.MeshBasicMaterial({ color: green }));
-      const beamMat = track(new THREE.MeshBasicMaterial({ color: green, transparent: true, opacity: 0.5 }));
-      const orbMat = track(new THREE.MeshStandardMaterial({ color: green, emissive: green, emissiveIntensity: 0.6, roughness: 0.3 }));
 
       const stationObjs = stations.map((s) => {
         const g = new THREE.Group();
@@ -96,13 +89,9 @@ export default function CareerPath({
         const ring = new THREE.Mesh(ringGeo, ringMat);
         ring.rotation.x = Math.PI / 2;
         ring.position.y = -0.47;
-        const beam = new THREE.Mesh(beamGeo, beamMat);
-        beam.position.y = 0.8;
-        const orb = new THREE.Mesh(orbGeo, orbMat);
-        orb.position.y = 2.15;
-        g.add(disc, ring, beam, orb);
+        g.add(disc, ring);
         scene.add(g);
-        return { g, ring, orb };
+        return { g, ring };
       });
 
       scene.add(new THREE.HemisphereLight(0xffffff, dark ? 0x06120b : 0xd9f2e1, dark ? 1.2 : 2.2));
@@ -148,13 +137,9 @@ export default function CareerPath({
         mouse.y = (e.clientY / window.innerHeight) * 2 - 1;
       };
       window.addEventListener("pointermove", onMove, { passive: true });
-      let width = w;
-      let height = h;
-
+      
       return {
         resize(nw, nh) {
-          width = nw;
-          height = nh;
           camera.aspect = nw / nh;
           camera.fov = camera.aspect < 0.8 ? 62 : 50;
           camera.updateProjectionMatrix();
@@ -187,11 +172,6 @@ export default function CareerPath({
             const sc = s.ring.scale.x + ((active ? 1.25 : 1) - s.ring.scale.x) * k;
             s.ring.scale.setScalar(sc);
             s.ring.rotation.z = time * (active ? 1.2 : 0.3);
-            s.orb.position.y = 2.15 + Math.sin(time * 2 + i) * 0.12;
-            // shrink anything the camera is about to fly through so it never fills the screen
-            const near = Math.max(0, Math.min(1, (camera.position.distanceTo(s.g.position) - 2.5) / 3));
-            s.orb.scale.setScalar((active ? 1.4 : 1) * near);
-            s.ring.visible = near > 0.05;
           });
 
           // particles flowing forward along the path
@@ -206,26 +186,6 @@ export default function CareerPath({
 
           renderer.render(scene, camera);
 
-          // pin HTML labels above each station
-          stationObjs.forEach((s, i) => {
-            const el = labelRefs.current[i];
-            if (!el) return;
-            tmp.copy(s.g.position);
-            tmp.y += 2.6;
-            const dist = camera.position.distanceTo(s.g.position);
-            tmp.project(camera);
-            const behind = tmp.z > 1;
-            const x = (tmp.x * 0.5 + 0.5) * width;
-            const y = (-tmp.y * 0.5 + 0.5) * height;
-            // hide labels that drift up into the section heading
-            const clearOfHeader = Math.max(0, Math.min(1, (y - height * 0.26) / (height * 0.08)));
-            const fade = behind ? 0 : Math.max(0, Math.min(1, (26 - dist) / 10)) * Math.min(1, dist / 3) * clearOfHeader;
-            const scale = Math.max(0.55, Math.min(1.15, 9 / dist));
-            el.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px) scale(${scale})`;
-            el.style.opacity = fade.toFixed(3);
-            el.style.zIndex = String(Math.round(1000 - dist * 10));
-            el.dataset.active = i === nearest ? "true" : "false";
-          });
         },
         dispose() {
           window.removeEventListener("pointermove", onMove);

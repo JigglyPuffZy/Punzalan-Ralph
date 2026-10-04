@@ -6,7 +6,7 @@ import { aboutModes, aboutPrinciples, aboutQuote, aboutStats } from "../../data/
 import { profileImage } from "../../data/site";
 import { scrollToTarget } from "../../lib/scroll";
 import { cn } from "../../lib/utils";
-import { Counter, EASE, SplitText } from "../fx/Motion";
+import { ACCENT_CLASS, Counter, EASE, Eyebrow, SplitText, TITLE_CLASS } from "../fx/Motion";
 
 const PortraitParticles = lazy(() => import("../webgl/PortraitParticles"));
 
@@ -16,12 +16,12 @@ function StepBody({ step }: { step: number }) {
   if (step === 0) {
     return (
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-green-dark">01 — About me</p>
+        <Eyebrow>About me</Eyebrow>
         <SplitText
           as="h2"
           play
-          className="mt-5 font-display text-[clamp(2.6rem,6.5vw,5.75rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-ink"
-          segments={[{ text: "Hi, I'm" }, { text: "Ralph.", className: "font-serif-accent text-gradient pr-1" }]}
+          className={cn("mt-5", TITLE_CLASS)}
+          segments={[{ text: "Hi, I'm" }, { text: "Ralph.", className: ACCENT_CLASS }]}
         />
         <motion.p
           initial={{ opacity: 0, y: 16 }}
@@ -46,15 +46,13 @@ function StepBody({ step }: { step: number }) {
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-ink text-green">
             <Icon className="h-5 w-5" />
           </span>
-          <span className="text-xs font-semibold uppercase tracking-[0.24em] text-green-dark">
-            0{step} — I {mode.verb}
-          </span>
+          <Eyebrow>{mode.label}</Eyebrow>
         </div>
         <SplitText
           as="h3"
           play
           stagger={0.03}
-          className="mt-4 font-display text-[clamp(1.75rem,4.8vw,4.25rem)] sm:mt-6 font-semibold leading-[1.02] tracking-[-0.04em] text-ink text-balance"
+          className={cn("mt-5", TITLE_CLASS)}
           segments={[{ text: mode.headline }]}
         />
         <motion.p
@@ -84,7 +82,7 @@ function StepBody({ step }: { step: number }) {
 
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-[0.24em] text-green-dark">04 — In numbers</p>
+      <Eyebrow>In numbers</Eyebrow>
       <div className="mt-6 grid grid-cols-3 gap-3">
         {aboutStats.map((stat, i) => (
           <motion.div
@@ -106,7 +104,7 @@ function StepBody({ step }: { step: number }) {
         className="mt-8 flex gap-3"
       >
         <Quote className="mt-1 h-5 w-5 shrink-0 text-green" />
-        <p className="font-serif-accent text-2xl leading-snug text-ink-soft sm:text-3xl">{aboutQuote}</p>
+        <p className="font-display text-2xl font-medium leading-snug tracking-tight text-ink-soft sm:text-3xl">{aboutQuote}</p>
       </motion.div>
     </div>
   );
@@ -127,7 +125,7 @@ function PrinciplesBand() {
               <span
                 className={cn(
                   "font-display text-[clamp(3rem,9vw,8rem)] font-semibold leading-none tracking-[-0.04em]",
-                  (i + r) % 2 === 0 ? "text-ink" : "text-outline font-serif-accent",
+                  (i + r) % 2 === 0 ? "text-ink" : "text-outline",
                 )}
               >
                 {p}

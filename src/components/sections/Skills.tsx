@@ -200,7 +200,6 @@ export function Skills() {
     <section id="skills" className="relative z-10 py-28 sm:py-40">
       <div className="container-x flex flex-col items-center gap-10 lg:flex-row lg:justify-between">
         <SectionHeader
-          index="04"
           eyebrow={h.eyebrow}
           lead={h.titleLead}
           accent={`${h.titleAccent}.`}
@@ -241,8 +240,7 @@ export function Skills() {
             />
             <div className="relative flex items-start justify-between gap-4">
               <div>
-                <span className="text-xs font-semibold tabular-nums text-green-dark">0{gi + 1}</span>
-                <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight text-ink">{group.title}</h3>
+                <h3 className="font-display text-2xl font-semibold tracking-tight text-ink">{group.title}</h3>
                 <p className="mt-1.5 text-sm text-muted">{groupDescriptions[group.id]}</p>
               </div>
               <span className="rounded-full border border-line px-2.5 py-1 text-xs font-medium text-muted">

@@ -21,7 +21,7 @@ import { projectCategories, projects, type Project, type ProjectCategory } from 
 import { sectionHeaders } from "../../data/site";
 import { scrollToTarget, stopScroll } from "../../lib/scroll";
 import { cn } from "../../lib/utils";
-import { EASE, Reveal, SectionHeader, TiltCard } from "../fx/Motion";
+import { ACCENT_CLASS, EASE, Eyebrow, Reveal, SectionHeader, TiltCard, TITLE_CLASS } from "../fx/Motion";
 
 const ProjectGallery = lazy(() => import("../webgl/ProjectGallery"));
 
@@ -421,9 +421,9 @@ function GalleryStage({
       <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden">
         <div className="container-x relative z-10 flex items-end justify-between gap-6 pt-28">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-green-dark">03 — Projects</p>
-            <h2 className="mt-3 font-display text-[clamp(2.4rem,4.5vw,4rem)] font-semibold leading-none tracking-[-0.04em] text-ink">
-              Selected <span className="font-serif-accent text-gradient">work</span>
+            <Eyebrow>Projects</Eyebrow>
+            <h2 className={cn("mt-4", TITLE_CLASS)}>
+              Selected <span className={ACCENT_CLASS}>work</span>
             </h2>
           </div>
           <FilterChips value={filter} onChange={setFilter} counts={counts} />
@@ -462,9 +462,6 @@ function GalleryStage({
               </motion.div>
             </div>
             <div className="flex shrink-0 items-center gap-3">
-              <span className="font-display text-sm font-semibold tabular-nums text-muted">
-                <span className="text-2xl text-ink">{String(active + 1).padStart(2, "0")}</span> / {String(list.length).padStart(2, "0")}
-              </span>
               <button
                 type="button"
                 onClick={() => goTo(active - 1)}
@@ -535,7 +532,7 @@ export function Projects() {
         <GalleryStage list={list} filter={filter} setFilter={setFilter} counts={counts} onOpen={setOpenId} />
       ) : (
         <div className="container-x py-28">
-          <SectionHeader index="03" eyebrow={h.eyebrow} lead="Selected" accent="work." subtitle="Tap a category, then open any project for details." />
+          <SectionHeader eyebrow={h.eyebrow} lead="Selected" accent="work." subtitle="Tap a category, then open any project for details." />
           <div className="mt-8">
             <FilterChips value={filter} onChange={setFilter} counts={counts} />
           </div>
