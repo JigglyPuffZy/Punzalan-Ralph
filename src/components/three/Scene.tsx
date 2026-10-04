@@ -21,8 +21,8 @@ interface Pose {
 
 const SECTION_POSES: Record<string, Pose> = {
   home: { x: 1.95, y: 0.05, s: 1.1, amp: 0.26, spin: 0, o: 1 },
-  about: { x: -2.05, y: -0.2, s: 0.8, amp: 0.36, spin: 1.2, o: 0.9 },
-  experience: { x: 2.3, y: 0.5, s: 0.6, amp: 0.22, spin: 2.4, o: 0.6 },
+  about: { x: -2.6, y: 1.15, s: 0.5, amp: 0.36, spin: 1.2, o: 0.65 },
+  experience: { x: 2.7, y: -1.2, s: 0.45, amp: 0.22, spin: 2.4, o: 0.5 },
   projects: { x: 2.55, y: 1.15, s: 0.42, amp: 0.3, spin: 3.6, o: 0.45 },
   skills: { x: -2.7, y: -1.25, s: 0.5, amp: 0.34, spin: 4.8, o: 0.5 },
   workflow: { x: 2.5, y: 1.0, s: 0.55, amp: 0.26, spin: 6, o: 0.6 },

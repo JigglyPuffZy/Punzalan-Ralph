@@ -11,18 +11,18 @@ export function getScrollVelocity() {
   return state.velocity;
 }
 
-export function scrollToTarget(target: string | HTMLElement | number) {
+export function scrollToTarget(target: string | HTMLElement | number, offset = -24) {
   if (typeof target === "string") {
     const el = target === "#home" || target === "#" ? 0 : document.querySelector<HTMLElement>(target);
     if (el === null) return;
     target = el;
   }
   if (lenis) {
-    lenis.scrollTo(target, { offset: typeof target === "number" ? 0 : -24, duration: 1.4 });
+    lenis.scrollTo(target, { offset: typeof target === "number" ? 0 : offset, duration: 1.2 });
   } else if (typeof target === "number") {
     window.scrollTo({ top: target, behavior: "smooth" });
   } else {
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY + offset, behavior: "smooth" });
   }
 }
 
