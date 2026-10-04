@@ -47,15 +47,10 @@ function App() {
         <BackToTop />
         <main className="relative z-10">
           <Hero />
-          <SectionFrame>
-            <About />
-          </SectionFrame>
-          <SectionFrame sheet>
-            <Experience />
-          </SectionFrame>
-          <SectionFrame>
-            <Projects />
-          </SectionFrame>
+          {/* pinned WebGL sections manage their own motion */}
+          <About />
+          <Experience />
+          <Projects />
           <SectionFrame sheet>
             <Skills />
           </SectionFrame>

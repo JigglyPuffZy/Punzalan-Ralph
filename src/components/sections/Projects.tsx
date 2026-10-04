@@ -1,16 +1,8 @@
-import {
-  AnimatePresence,
-  LayoutGroup,
-  motion,
-  useMotionValue,
-  useMotionValueEvent,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion, useScroll, useSpring, useTransform } from "framer-motion";
 import {
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Clapperboard,
   Globe,
   LayoutTemplate,
@@ -20,14 +12,18 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { getProjectImage, getProjectVideo } from "../../data/projectAssets";
+import type { GalleryItem } from "../webgl/ProjectGallery";
+import { SafeGL } from "../webgl/SafeGL";
 import { projectCategories, projects, type Project, type ProjectCategory } from "../../data/projects";
 import { sectionHeaders } from "../../data/site";
-import { stopScroll } from "../../lib/scroll";
+import { scrollToTarget, stopScroll } from "../../lib/scroll";
 import { cn } from "../../lib/utils";
 import { EASE, Reveal, SectionHeader, TiltCard } from "../fx/Motion";
+
+const ProjectGallery = lazy(() => import("../webgl/ProjectGallery"));
 
 const categoryIcons: Record<ProjectCategory, LucideIcon> = {
   web: Globe,
@@ -333,166 +329,178 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 }
 
 /* ------------------------------------------------------------------ */
-/* Featured work: a 3D ring of projects that turns as you scroll        */
-/* ------------------------------------------------------------------ */
-const featuredProjects = projects.filter((p) => p.featured);
+type Filter = "all" | ProjectCategory;
 
-function RingCard({
-  project,
-  index,
-  step,
-  radius,
-  rotation,
-  onOpen,
-}: {
-  project: Project;
-  index: number;
-  step: number;
-  radius: number;
-  rotation: MotionValue<number>;
-  onOpen: () => void;
-}) {
-  const angle = index * step;
-  // how far this card is from facing the viewer (0 = front, 1 = back)
-  const away = useTransform(rotation, (r) => {
-    const a = ((((angle + r) % 360) + 540) % 360) - 180;
-    return Math.min(1, Math.abs(a) / 180);
-  });
-  const opacity = useTransform(away, [0, 0.35, 1], [1, 0.75, 0.18]);
-  const brightness = useTransform(away, (v) => `brightness(${1 - v * 0.35}) saturate(${1 - v * 0.4})`);
-
-  return (
-    <motion.button
-      type="button"
-      onClick={onOpen}
-      data-cursor="Open"
-      aria-label={`Open ${project.title}`}
-      style={{
-        opacity,
-        filter: brightness,
-        transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
-      }}
-      className="group absolute left-1/2 top-0 -ml-[230px] h-[330px] w-[460px] overflow-hidden rounded-[1.75rem] border border-white/60 bg-surface p-2 text-left shadow-[0_40px_80px_-40px_rgba(11,20,16,0.5)] [backface-visibility:hidden]"
-    >
-      <div className="relative h-full w-full overflow-hidden rounded-[1.35rem]">
-        <Media project={project} />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent p-5 pt-14">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-green-light">
-            {categoryLabel[project.category]}
-          </span>
-          <p className="mt-1 font-display text-2xl font-semibold tracking-tight text-white">{project.title}</p>
-        </div>
-      </div>
-    </motion.button>
-  );
+function useIsDesktop() {
+  const [desktop, setDesktop] = useState(() => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const on = () => setDesktop(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return desktop;
 }
 
-function FeaturedRing({ onOpen }: { onOpen: (id: string) => void }) {
-  const n = featuredProjects.length;
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const smooth = useSpring(scrollYProgress, { stiffness: 70, damping: 20, mass: 0.6 });
-  const step = 360 / n;
-  // the ring snaps to the nearest project so one card always faces you
-  const target = useMotionValue(0);
-  const rotation = useSpring(target, { stiffness: 70, damping: 15, mass: 0.8 });
-  const tilt = useTransform(smooth, [0, 0.5, 1], [8, 3, 8]);
-  const radius = Math.round(230 / Math.tan(Math.PI / n)) + 60;
-  const [active, setActive] = useState(0);
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    const i = Math.min(n - 1, Math.max(0, Math.round(v * (n - 1))));
-    setActive(i);
-    target.set(-step * i);
-  });
-  const current = featuredProjects[active];
-
+function FilterChips({ value, onChange, counts }: { value: Filter; onChange: (f: Filter) => void; counts: Record<Filter, number> }) {
+  const options: { id: Filter; label: string }[] = [{ id: "all", label: "All" }, ...projectCategories];
   return (
-    <div ref={ref} className="relative hidden lg:block" style={{ height: `${n * 42 + 70}vh` }}>
-      <div className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden">
-        <p className="relative z-10 mb-12 text-xs font-semibold uppercase tracking-[0.22em] text-muted">
-          Featured work · keep scrolling to turn
-        </p>
-        <div className="relative h-[340px] w-full" style={{ perspective: 2000, perspectiveOrigin: "50% 50%" }}>
-          <motion.div
-            className="absolute inset-x-0 top-0 h-full"
-            style={{ rotateX: tilt, rotateY: rotation, z: -radius, transformStyle: "preserve-3d" }}
-          >
-            {featuredProjects.map((project, i) => (
-              <RingCard
-                key={project.id}
-                project={project}
-                index={i}
-                step={step}
-                radius={radius}
-                rotation={rotation}
-                onOpen={() => onOpen(project.id)}
-              />
-            ))}
-          </motion.div>
-        </div>
-
-        <div className="mt-10 flex w-full max-w-3xl items-center justify-between gap-6 px-6">
-          <span className="font-display text-sm font-semibold tabular-nums text-muted">
-            <span className="text-ink">{String(active + 1).padStart(2, "0")}</span> / {String(n).padStart(2, "0")}
-          </span>
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current.id}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -14 }}
-              transition={{ duration: 0.35, ease: EASE }}
-              className="min-w-0 flex-1 text-center"
-            >
-              <p className="truncate font-display text-2xl font-semibold tracking-tight text-ink">{current.title}</p>
-              <p className="truncate text-sm text-muted">{[current.role, current.period].filter(Boolean).join(" · ")}</p>
-            </motion.div>
-          </AnimatePresence>
+    <div role="tablist" aria-label="Filter projects" className="hide-scrollbar glass flex max-w-full gap-1 overflow-x-auto rounded-full p-1.5">
+      {options.map((opt) => {
+        const selected = opt.id === value;
+        const Icon = opt.id === "all" ? Sparkles : categoryIcons[opt.id];
+        return (
           <button
-            type="button"
-            onClick={() => onOpen(current.id)}
-            className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-ink py-2 pl-5 pr-2 text-sm font-semibold text-bg"
+            key={opt.id}
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onChange(opt.id)}
+            className={cn(
+              "relative flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
+              selected ? "text-bg" : "text-muted hover:text-ink",
+            )}
           >
-            View project
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green text-ink transition-transform duration-500 group-hover:rotate-45">
-              <ArrowUpRight className="h-4 w-4" />
+            {selected && (
+              <motion.span layoutId="filter-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
+            )}
+            <Icon className="relative h-4 w-4" />
+            <span className="relative">{opt.label}</span>
+            <span className={cn("relative rounded-full px-1.5 text-[11px] tabular-nums", selected ? "bg-green text-ink" : "bg-line text-muted")}>
+              {counts[opt.id]}
             </span>
           </button>
-        </div>
-        <div className="mt-6 h-1 w-full max-w-3xl overflow-hidden rounded-full bg-line px-0">
-          <motion.div style={{ scaleX: smooth }} className="h-full origin-left rounded-full bg-gradient-to-r from-green-dark to-green" />
-        </div>
-      </div>
+        );
+      })}
     </div>
   );
 }
 
-/** Phones / tablets: featured work as a swipeable strip. */
-function FeaturedStrip({ onOpen }: { onOpen: (id: string) => void }) {
+/** Desktop: pinned WebGL gallery that scrolls sideways on a curved screen. */
+function GalleryStage({
+  list,
+  filter,
+  setFilter,
+  counts,
+  onOpen,
+}: {
+  list: Project[];
+  filter: Filter;
+  setFilter: (f: Filter) => void;
+  counts: Record<Filter, number>;
+  onOpen: (id: string) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.5 });
+  const [active, setActive] = useState(0);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const items: GalleryItem[] = useMemo(
+    () =>
+      list.map((p) => ({
+        id: p.id,
+        title: p.title,
+        label: categoryLabel[p.category],
+        image: getProjectImage(p.id),
+        accent: p.accent,
+        accentSecondary: p.accentSecondary,
+      })),
+    [list],
+  );
+  const shown = list[hovered ?? active] ?? list[0];
+
+  const goTo = (i: number) => {
+    const el = ref.current;
+    if (!el || list.length < 2) return;
+    const clamped = Math.max(0, Math.min(list.length - 1, i));
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    scrollToTarget(top + (el.offsetHeight - window.innerHeight) * (clamped / (list.length - 1)));
+  };
+
   return (
-    <div className="lg:hidden">
-      <p className="container-x mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-muted">Featured work · swipe</p>
-      <div className="hide-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-[max(1rem,4vw)] pb-4" data-lenis-prevent>
-        {featuredProjects.map((project, i) => (
-          <motion.button
-            key={project.id}
-            type="button"
-            onClick={() => onOpen(project.id)}
-            initial={{ opacity: 0, rotateY: -25, x: 40 }}
-            whileInView={{ opacity: 1, rotateY: 0, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: EASE, delay: Math.min(i, 3) * 0.08 }}
-            style={{ transformPerspective: 1000 }}
-            className="relative h-[230px] w-[82vw] max-w-[380px] shrink-0 snap-center overflow-hidden rounded-[1.5rem] border border-line bg-surface p-1.5 text-left"
-          >
-            <div className="relative h-full w-full overflow-hidden rounded-[1.15rem]">
-              <Media project={project} />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 to-transparent p-4 pt-10">
-                <p className="font-display text-lg font-semibold text-white">{project.title}</p>
-              </div>
+    <div ref={ref} className="relative" style={{ height: `${Math.max(2, list.length) * 24 + 100}vh` }}>
+      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden">
+        <div className="container-x relative z-10 flex items-end justify-between gap-6 pt-28">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-green-dark">03 — Projects</p>
+            <h2 className="mt-3 font-display text-[clamp(2.4rem,4.5vw,4rem)] font-semibold leading-none tracking-[-0.04em] text-ink">
+              Selected <span className="font-serif-accent text-gradient">work</span>
+            </h2>
+          </div>
+          <FilterChips value={filter} onChange={setFilter} counts={counts} />
+        </div>
+
+        <div className="relative min-h-0 flex-1">
+          <SafeGL>
+            <ProjectGallery
+              key={filter}
+              items={items}
+              progress={progress}
+              onActive={setActive}
+              onHover={setHovered}
+              onOpen={(i) => onOpen(list[i].id)}
+            />
+          </SafeGL>
+        </div>
+
+        {shown && (
+          <div className="container-x relative z-10 flex items-end justify-between gap-8 pb-8">
+            <div className="min-w-0 max-w-2xl">
+              <motion.div key={shown.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+                    {categoryLabel[shown.category]}
+                  </span>
+                  {shown.featured && (
+                    <span className="rounded-full bg-green-pale px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-green-dark">Featured</span>
+                  )}
+                  {(shown.role || shown.period) && (
+                    <span className="text-sm text-muted">{[shown.role, shown.period].filter(Boolean).join(" · ")}</span>
+                  )}
+                </div>
+                <h3 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] text-ink">{shown.title}</h3>
+                {shown.description && <p className="mt-1 line-clamp-2 text-muted">{shown.description}</p>}
+              </motion.div>
             </div>
-          </motion.button>
-        ))}
+            <div className="flex shrink-0 items-center gap-3">
+              <span className="font-display text-sm font-semibold tabular-nums text-muted">
+                <span className="text-2xl text-ink">{String(active + 1).padStart(2, "0")}</span> / {String(list.length).padStart(2, "0")}
+              </span>
+              <button
+                type="button"
+                onClick={() => goTo(active - 1)}
+                disabled={active === 0}
+                aria-label="Previous project"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-ink disabled:opacity-30"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => goTo(active + 1)}
+                disabled={active === list.length - 1}
+                aria-label="Next project"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-ink disabled:opacity-30"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpen(shown.id)}
+                className="group inline-flex items-center gap-2 rounded-full bg-ink py-2 pl-5 pr-2 text-sm font-semibold text-bg"
+              >
+                View project
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green text-ink transition-transform duration-500 group-hover:rotate-45">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </button>
+            </div>
+          </div>
+        )}
+        <div className="container-x relative z-10 pb-6">
+          <div className="h-1 w-full overflow-hidden rounded-full bg-line">
+            <motion.div style={{ scaleX: progress }} className="h-full origin-left rounded-full bg-gradient-to-r from-green-dark to-green" />
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -501,111 +509,50 @@ function FeaturedStrip({ onOpen }: { onOpen: (id: string) => void }) {
 /* ------------------------------------------------------------------ */
 export function Projects() {
   const h = sectionHeaders.projects;
-  const [category, setCategory] = useState<ProjectCategory>("web");
+  const desktop = useIsDesktop();
+  const [filter, setFilterState] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
 
   const counts = useMemo(() => {
-    const c = {} as Record<ProjectCategory, number>;
+    const c = { all: projects.length } as Record<Filter, number>;
     projectCategories.forEach((cat) => (c[cat.id] = projects.filter((p) => p.category === cat.id).length));
     return c;
   }, []);
-  const visible = useMemo(() => {
-    const list = projects.filter((p) => p.category === category);
-    return [...list.filter((p) => p.featured), ...list.filter((p) => !p.featured)];
-  }, [category]);
+  const list = useMemo(() => {
+    const l = filter === "all" ? projects : projects.filter((p) => p.category === filter);
+    return [...l.filter((p) => p.featured), ...l.filter((p) => !p.featured)];
+  }, [filter]);
+  const setFilter = (f: Filter) => {
+    setFilterState(f);
+    scrollToTarget("#projects");
+  };
   const openProject = projects.find((p) => p.id === openId) ?? null;
   const closeProject = useCallback(() => setOpenId(null), []);
 
   return (
-    <section id="projects" className="relative z-10 py-28 sm:py-40">
-      <div className="container-x">
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-          <SectionHeader
-            index="03"
-            eyebrow={h.eyebrow}
-            lead="Selected work across"
-            accent="digital & video."
-            subtitle={h.subtitle}
-          />
+    <section id="projects" className="relative z-10">
+      {desktop ? (
+        <GalleryStage list={list} filter={filter} setFilter={setFilter} counts={counts} onOpen={setOpenId} />
+      ) : (
+        <div className="container-x py-28">
+          <SectionHeader index="03" eyebrow={h.eyebrow} lead="Selected" accent="work." subtitle="Tap a category, then open any project for details." />
+          <div className="mt-8">
+            <FilterChips value={filter} onChange={setFilter} counts={counts} />
+          </div>
+          <LayoutGroup>
+            <motion.div layout className="mt-8 grid gap-5 md:grid-cols-2">
+              <AnimatePresence mode="popLayout">
+                {list.map((project, i) => (
+                  <ProjectCard key={`${filter}-${project.id}`} project={project} wide={i === 0} onOpen={() => setOpenId(project.id)} />
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          </LayoutGroup>
+          <Reveal className="mt-6 text-center text-sm text-muted">Showing {list.length} of {projects.length} projects</Reveal>
         </div>
-      </div>
+      )}
 
-      <div className="mt-16">
-        <FeaturedRing onOpen={setOpenId} />
-        <FeaturedStrip onOpen={setOpenId} />
-      </div>
-
-      <div className="container-x mt-20">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <Reveal>
-            <h3 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              All projects <span className="font-serif-accent text-green-dark">by discipline</span>
-            </h3>
-            <p className="mt-2 text-muted">Pick a category, then open any card for details.</p>
-          </Reveal>
-          <Reveal delay={0.2} className="shrink-0">
-            <div
-              role="tablist"
-              aria-label="Project categories"
-              className="hide-scrollbar glass -mx-1 flex max-w-full gap-1 overflow-x-auto rounded-full p-1.5"
-            >
-              {projectCategories.map((cat) => {
-                const Icon = categoryIcons[cat.id];
-                const selected = cat.id === category;
-                return (
-                  <button
-                    key={cat.id}
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => setCategory(cat.id)}
-                    className={cn(
-                      "relative flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-colors",
-                      selected ? "text-bg" : "text-muted hover:text-ink",
-                    )}
-                  >
-                    {selected && (
-                      <motion.span
-                        layoutId="cat-pill"
-                        className="absolute inset-0 rounded-full bg-ink"
-                        transition={{ type: "spring", stiffness: 400, damping: 34 }}
-                      />
-                    )}
-                    <Icon className="relative h-4 w-4" />
-                    <span className="relative">{cat.label}</span>
-                    <span
-                      className={cn(
-                        "relative rounded-full px-1.5 text-[11px] tabular-nums",
-                        selected ? "bg-green text-ink" : "bg-line text-muted",
-                      )}
-                    >
-                      {counts[cat.id]}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </Reveal>
-        </div>
-
-        <LayoutGroup>
-          <motion.div layout className="mt-14 grid gap-5 md:grid-cols-2">
-            <AnimatePresence mode="popLayout">
-              {visible.map((project, i) => (
-                <ProjectCard
-                  key={`${category}-${project.id}`}
-                  project={project}
-                  wide={i === 0}
-                  onOpen={() => setOpenId(project.id)}
-                />
-              ))}
-            </AnimatePresence>
-          </motion.div>
-
-          <AnimatePresence>
-            {openProject && <ProjectModal key={openProject.id} project={openProject} onClose={closeProject} />}
-          </AnimatePresence>
-        </LayoutGroup>
-      </div>
+      <AnimatePresence>{openProject && <ProjectModal key={openProject.id} project={openProject} onClose={closeProject} />}</AnimatePresence>
     </section>
   );
 }

@@ -22,9 +22,9 @@ interface Pose {
 
 const SECTION_POSES: Record<string, Pose> = {
   home: { x: 1.95, y: 0.05, s: 1.1, amp: 0.26, spin: 0, o: 1 },
-  about: { x: -2.6, y: 1.15, s: 0.5, amp: 0.36, spin: 1.2, o: 0.65 },
-  experience: { x: 2.7, y: -1.2, s: 0.45, amp: 0.22, spin: 2.4, o: 0.5 },
-  projects: { x: 2.55, y: 1.15, s: 0.42, amp: 0.3, spin: 3.6, o: 0.45 },
+  about: { x: -2.6, y: 1.15, s: 0.5, amp: 0.36, spin: 1.2, o: 0 },
+  experience: { x: 2.7, y: -1.2, s: 0.45, amp: 0.22, spin: 2.4, o: 0 },
+  projects: { x: 2.55, y: 1.15, s: 0.42, amp: 0.3, spin: 3.6, o: 0 },
   skills: { x: -2.7, y: -1.25, s: 0.5, amp: 0.34, spin: 4.8, o: 0.5 },
   workflow: { x: 2.5, y: 1.0, s: 0.55, amp: 0.26, spin: 6, o: 0.6 },
   contact: { x: 0, y: 0.15, s: 1.0, amp: 0.42, spin: 7.2, o: 0.95 },
@@ -289,7 +289,8 @@ export default function Scene() {
       (moon.material as THREE.MeshBasicMaterial).color.copy(ringMat.color);
 
 
-      renderer.render(scene, camera);
+      // nothing to draw while a section with its own WebGL scene is on screen
+      if (live.o > 0.01) renderer.render(scene, camera);
     };
     tick();
 
@@ -311,11 +312,10 @@ export default function Scene() {
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 h-[100lvh] w-full animate-[scene-in_1.6s_cubic-bezier(0.16,1,0.3,1)_both]"
-      data-scene
-    />
+    // the entrance animation lives on the wrapper so it never overrides the canvas's
+    // per-section opacity (CSS animations beat inline styles)
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 animate-[scene-in_1.6s_cubic-bezier(0.16,1,0.3,1)_both]">
+      <canvas ref={canvasRef} className="h-[100lvh] w-full" data-scene />
+    </div>
   );
 }
