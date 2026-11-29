@@ -17,8 +17,8 @@ export const aboutModes: {
     verb: "ship",
     icon: Code2,
     headline: "Production-ready interfaces, not just mockups.",
-    body: "I write React and TypeScript, structure components cleanly, and care about performance, accessibility, and what happens after deploy.",
-    tags: ["React", "TypeScript", "Tailwind", "Vite", "Supabase"],
+    body: "I build complete web applications with React, TypeScript, Node.js and Supabase, connecting accessible interfaces with APIs, authentication and databases through deployment.",
+    tags: ["React", "TypeScript", "Node.js", "REST APIs", "Supabase"],
   },
   {
     id: "design",
@@ -47,7 +47,7 @@ export const aboutStats = [
 ];
 
 export const aboutSummary =
-  "Front-end developer and UI/UX designer with 3 years of experience building responsive web and mobile applications with React, Next.js, TypeScript and Tailwind CSS. I design in Figma and build in production code, from government data systems at DOST to client platforms like Brioray, where the redesign improved user onboarding by 30% and usability by 45%. I also build full-stack features with Node.js, Supabase and Firebase, and produce video content for product and marketing teams.";
+  "Full-stack developer and UI/UX designer with 3 years of experience building responsive web and mobile applications with React, Next.js, TypeScript and Tailwind CSS. I design in Figma and build in production code, from government data systems at DOST to client platforms like Brioray, where the redesign improved user onboarding by 30% and usability by 45%. I also build full-stack features with Node.js, Supabase and Firebase, and produce video content for product and marketing teams.";
 
 export const aboutImpact = [
   { value: "30%", label: "Better onboarding on Brioray" },

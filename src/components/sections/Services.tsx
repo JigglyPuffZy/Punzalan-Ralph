@@ -16,10 +16,10 @@ interface Service {
 const SERVICES: Service[] = [
   {
     icon: Code2,
-    title: "Web development",
-    blurb: "Fast, responsive websites and web apps built with modern front-end tools and clean, maintainable code.",
-    deliverables: ["Landing pages & company sites", "Dashboards & web apps", "API & Supabase integration", "Deployment on Vercel"],
-    stack: "React · TypeScript · Tailwind · Next.js",
+    title: "Full-stack web development",
+    blurb: "Complete web applications with responsive interfaces, backend APIs, authentication and database integration.",
+    deliverables: ["Dashboards & web apps", "Backend APIs & authentication", "Database design & integration", "Deployment on Vercel"],
+    stack: "React · Next.js · TypeScript · Node.js · Supabase",
   },
   {
     icon: PenTool,

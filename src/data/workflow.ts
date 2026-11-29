@@ -72,7 +72,7 @@ export const workflowSteps: WorkflowStep[] = [
     step: "05",
     tag: "Build",
     title: "Working Product",
-    description: "Develop responsive, performant features with clean, maintainable front-end code.",
+    description: "Build responsive interfaces, backend APIs and database integrations with clean, maintainable code.",
     icon: Code2,
   },
   {

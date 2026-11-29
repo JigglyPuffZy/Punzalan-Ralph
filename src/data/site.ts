@@ -112,7 +112,7 @@ export const sectionHeaders = {
     titleLead: "About",
     titleAccent: "Me",
     subtitle:
-      "Front-end developer, UI/UX designer, and video editor based in Isabela, Philippines.",
+      "Full-stack developer, UI/UX designer, and video editor based in Isabela, Philippines.",
   },
   experience: {
     eyebrow: "Experience",
@@ -171,23 +171,23 @@ export const heroSocialLinks = [
 ];
 
 export const heroCopy = {
-  tagline: "Front-End Developer · UI/UX Designer · Video Editor",
+  tagline: "Full-Stack Developer · UI/UX Designer · Video Editor",
   headline: {
     line1: "Building Digital Products That",
     line2: "Look Refined and Work Seamlessly",
   },
   description:
-    "I develop responsive websites and applications, design intuitive user interfaces, and produce professional video content for clients who value clarity, quality, and reliable delivery.",
+    "I build complete web applications from interface design to backend APIs, databases and deployment, and produce professional video content for clients who value clarity, quality, and reliable delivery.",
 };
 
 /** Profile photo for About section */
 export const profileImage = {
   src: profilePhoto,
   fallback: "/images/profile.jpg",
-  alt: "R4lph Matthew Punzalan, Front-end Developer, UI/UX Designer & Video Editor",
+  alt: "R4lph Matthew Punzalan, Full-Stack Developer, UI/UX Designer & Video Editor",
 };
 
 export const brandLogo = {
   src: "/images/logo.png",
-  alt: "R4lph, Front-end Developer, UI/UX Designer & Video Editor",
+  alt: "R4lph, Full-Stack Developer, UI/UX Designer & Video Editor",
 };

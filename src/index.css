@@ -92,6 +92,32 @@
 }
 
 @layer utilities {
+  .hero-section {
+    min-height: 100svh;
+    padding-block: 6rem 1.5rem;
+    gap: clamp(1rem, 3svh, 2rem);
+  }
+  .hero-title {
+    font-size: clamp(2.25rem, min(6.2vw, 8svh), 5rem);
+  }
+  .hero-status {
+    margin-bottom: clamp(1rem, 3svh, 1.75rem);
+  }
+  .hero-description {
+    margin-top: clamp(1rem, 3svh, 1.75rem);
+    font-size: clamp(1rem, 2.3svh, 1.25rem);
+  }
+  .hero-actions {
+    margin-top: clamp(1.25rem, 3.5svh, 2rem);
+  }
+  @media (max-height: 700px) {
+    .hero-section { padding-block: 5.5rem 1rem; gap: 1rem; }
+    .hero-title { font-size: clamp(1.75rem, min(5vw, 7svh), 3.25rem); }
+    .hero-description { font-size: 0.875rem; }
+    .hero-status, .hero-description, .hero-actions { margin-block: 0; }
+    .hero-title, .hero-description, .hero-actions { margin-top: 1rem; }
+  }
+
   .font-display {
     font-family: var(--font-display);
   }

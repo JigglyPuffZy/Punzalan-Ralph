@@ -24,7 +24,7 @@ export function Hero() {
   const scale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
 
   return (
-    <section ref={ref} id="home" className="relative isolate flex min-h-[100svh] items-center overflow-hidden pt-28 pb-24">
+    <section ref={ref} id="home" className="hero-section relative isolate flex flex-col overflow-hidden">
       <div
         aria-hidden="true"
         className="bg-grid absolute inset-0 -z-10 opacity-70"
@@ -38,11 +38,11 @@ export function Hero() {
         className="absolute -left-40 top-1/4 -z-10 h-[520px] w-[520px] rounded-full bg-green/10 blur-[120px]"
       />
 
-      <motion.div style={{ y, opacity, scale }} className="container-x relative">
-        <div className="max-w-[56rem]">
+      <motion.div style={{ y, opacity, scale }} className="container-x relative flex flex-1 items-center">
+        <div className="w-full max-w-[62rem]">
           <motion.p
             {...fadeUp(0.05, ready)}
-            className="glass mb-8 inline-flex items-center gap-2.5 rounded-full py-1.5 pl-2 pr-4 text-sm text-ink-soft"
+            className="hero-status glass inline-flex items-center gap-2.5 rounded-full py-1.5 pl-2 pr-4 text-sm text-ink-soft"
           >
             <span className="relative flex h-2.5 w-2.5">
               <span className="pulse-ring absolute inset-0 rounded-full bg-green" />
@@ -56,7 +56,7 @@ export function Hero() {
             play={ready}
             delay={0.25}
             stagger={0.05}
-            className="font-display text-[clamp(2.75rem,7.4vw,6.4rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-ink text-balance"
+            className="hero-title font-display font-semibold leading-[1.02] tracking-[-0.045em] text-ink text-balance"
             segments={[
               { text: "Building digital products that" },
               { text: "look refined", className: "text-gradient" },
@@ -64,14 +64,14 @@ export function Hero() {
             ]}
           />
 
-          <motion.p {...fadeUp(0.6, ready)} className="mt-8 max-w-xl text-lg leading-relaxed text-muted text-pretty sm:text-xl">
-            I&apos;m Ralph, a <span className="font-medium text-ink">front-end developer</span>,{" "}
+          <motion.p {...fadeUp(0.6, ready)} className="hero-description max-w-2xl leading-relaxed text-muted text-pretty">
+            I&apos;m Ralph, a <span className="font-medium text-ink">full-stack developer</span>,{" "}
             <span className="font-medium text-ink">UI/UX designer</span> and{" "}
-            <span className="font-medium text-ink">video editor</span>. I build websites and apps that are clear, fast
-            and easy to use.
+            <span className="font-medium text-ink">video editor</span>. I build complete web apps, from intuitive
+            interfaces to APIs, databases and deployment.
           </motion.p>
 
-          <motion.div {...fadeUp(0.75, ready)} className="mt-10 flex flex-wrap items-center gap-3">
+          <motion.div {...fadeUp(0.75, ready)} className="hero-actions flex flex-wrap items-center gap-3">
             <Magnetic>
               <a
                 href="#projects"
@@ -102,9 +102,9 @@ export function Hero() {
       <motion.a
         {...fadeUp(1.1, ready)}
         href="#about"
-        className="container-x group absolute inset-x-0 bottom-8 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] text-muted"
+        className="hero-scroll container-x group flex shrink-0 items-center gap-3 text-xs font-medium uppercase tracking-[0.22em] text-muted"
       >
-        <span className="relative h-12 w-px overflow-hidden bg-line">
+        <span className="relative h-6 w-px overflow-hidden bg-line">
           <span className="animate-scroll-cue absolute inset-x-0 top-0 h-1/2 bg-green-dark" />
         </span>
         Scroll to explore
