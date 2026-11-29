@@ -6,6 +6,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     // three.js lives in its own lazy-loaded chunk
-    chunkSizeWarningLimit: 700,
+    chunkSizeWarningLimit: 1100, // three.js and the map are lazy chunks
   },
 })

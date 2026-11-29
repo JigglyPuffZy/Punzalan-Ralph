@@ -1,115 +1,321 @@
-import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
-import { MapPin, Quote, Sparkles } from "lucide-react";
-import { lazy, useRef, useState } from "react";
-import { SafeGL } from "../webgl/SafeGL";
-import { aboutModes, aboutPrinciples, aboutQuote, aboutStats } from "../../data/about";
-import { profileImage } from "../../data/site";
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { ArrowUpRight, Award, Download, GraduationCap, MapPin } from "lucide-react";
+import { useRef, type ReactNode } from "react";
+import { aboutAwards, aboutEducation, aboutImpact, aboutModes, aboutPrinciples, aboutStats, aboutSummary } from "../../data/about";
+import { profileImage, resumeDownloadName, resumePdfUrl } from "../../data/site";
 import { scrollToTarget } from "../../lib/scroll";
 import { cn } from "../../lib/utils";
-import { ACCENT_CLASS, Counter, EASE, Eyebrow, SplitText, TITLE_CLASS } from "../fx/Motion";
+import { Counter, EASE, Eyebrow, Reveal } from "../fx/Motion";
 
-const PortraitParticles = lazy(() => import("../webgl/PortraitParticles"));
+/* ------------------------------------------------------------------ */
+/* 1. Statement — big type that lights up word by word as you scroll,  */
+/*    with a tiny portrait pill tucked into the sentence.             */
+/* ------------------------------------------------------------------ */
+type Token = { w: string; accent?: boolean } | { pill: true };
+const STATEMENT: Token[] = [
+  { w: "Hi," },
+  { w: "I'm" },
+  { w: "Ralph,", accent: true },
+  { pill: true },
+  { w: "a" },
+  { w: "developer," },
+  { w: "designer" },
+  { w: "and" },
+  { w: "editor" },
+  { w: "turning" },
+  { w: "ideas" },
+  { w: "into" },
+  { w: "products" },
+  { w: "that" },
+  { w: "look", accent: true },
+  { w: "sharp", accent: true },
+  { w: "and" },
+  { w: "just", accent: true },
+  { w: "work.", accent: true },
+];
 
-const STEPS = ["Hello", "Build", "Design", "Edit", "In numbers"] as const;
+function Word({ children, progress, range, accent }: { children: ReactNode; progress: MotionValue<number>; range: [number, number]; accent?: boolean }) {
+  const opacity = useTransform(progress, range, [0.12, 1]);
+  const y = useTransform(progress, range, [10, 0]);
+  return (
+    <motion.span style={{ opacity, y }} className={cn("inline-block", accent && "text-gradient")}>
+      {children}
+    </motion.span>
+  );
+}
 
-function StepBody({ step }: { step: number }) {
-  if (step === 0) {
-    return (
-      <div>
-        <Eyebrow>About me</Eyebrow>
-        <SplitText
-          as="h2"
-          play
-          className={cn("mt-5", TITLE_CLASS)}
-          segments={[{ text: "Hi, I'm" }, { text: "Ralph.", className: ACCENT_CLASS }]}
-        />
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: EASE, delay: 0.25 }}
-          className="mt-6 max-w-lg text-lg leading-relaxed text-muted sm:text-xl"
-        >
-          A front-end developer, UI/UX designer and video editor from{" "}
-          <span className="text-ink">Isabela, Philippines</span>. I build interfaces that are fast and accessible,
-          design flows that feel obvious, and cut stories people finish watching.
-        </motion.p>
-      </div>
-    );
-  }
+function Pill({ progress, range }: { progress: MotionValue<number>; range: [number, number] }) {
+  const scale = useTransform(progress, range, [0.3, 1]);
+  const rotate = useTransform(progress, range, [-25, 0]);
+  return (
+    <motion.span
+      style={{ scale, rotate }}
+      className="relative mx-[0.08em] inline-block h-[0.82em] w-[1.6em] translate-y-[0.1em] overflow-hidden rounded-full align-baseline ring-2 ring-green/40"
+    >
+      <img src={profileImage.src} alt="" className="h-full w-full object-cover object-[50%_25%]" />
+    </motion.span>
+  );
+}
 
-  if (step >= 1 && step <= 3) {
-    const mode = aboutModes[step - 1];
-    const Icon = mode.icon;
-    return (
-      <div>
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-ink text-green">
-            <Icon className="h-5 w-5" />
-          </span>
-          <Eyebrow>{mode.label}</Eyebrow>
-        </div>
-        <SplitText
-          as="h3"
-          play
-          stagger={0.03}
-          className={cn("mt-5", TITLE_CLASS)}
-          segments={[{ text: mode.headline }]}
-        />
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: EASE, delay: 0.25 }}
-          className="mt-4 max-w-lg text-base leading-relaxed text-muted sm:mt-6 sm:text-lg"
-        >
-          {mode.body}
-        </motion.p>
-        <ul className="mt-5 flex flex-wrap gap-2 sm:mt-7">
-          {mode.tags.map((tag, i) => (
-            <motion.li
-              key={tag}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.35 + i * 0.06, duration: 0.45, ease: EASE }}
-              className="rounded-full border border-green/25 bg-green-pale px-3.5 py-1.5 text-sm font-medium text-green-dark"
-            >
-              {tag}
-            </motion.li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
+function Statement() {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.5"] });
+  const n = STATEMENT.length;
+  return (
+    <p
+      ref={ref}
+      aria-label="Hi, I'm Ralph, a developer, designer and editor turning ideas into products that look sharp and just work."
+      className="max-w-5xl font-display text-[clamp(2rem,5.2vw,4.6rem)] font-semibold leading-[1.06] tracking-[-0.045em] text-ink"
+    >
+      <span aria-hidden="true" className="flex flex-wrap gap-x-[0.24em] gap-y-[0.05em]">
+        {STATEMENT.map((t, i) => {
+          const range: [number, number] = [i / n, Math.min(1, (i + 1.5) / n)];
+          return "pill" in t ? (
+            <Pill key={i} progress={scrollYProgress} range={range} />
+          ) : (
+            <Word key={i} progress={scrollYProgress} range={range} accent={t.accent}>
+              {t.w}
+            </Word>
+          );
+        })}
+      </span>
+    </p>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared bento pieces                                                 */
+/* ------------------------------------------------------------------ */
+function Tile({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 32 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+      transition={{ duration: 0.8, ease: EASE, delay }}
+      className={cn(
+        "card relative overflow-hidden p-6 transition-[border-color,box-shadow] duration-500 hover:border-green/30 hover:shadow-[0_30px_70px_-45px_rgba(21,128,61,0.5)] sm:p-8",
+        className,
+      )}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function Label({ children }: { children: ReactNode }) {
+  return <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">{children}</p>;
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. Portrait — opens like a shutter, then drifts with scroll         */
+/* ------------------------------------------------------------------ */
+function Portrait() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const imgY = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"]);
 
   return (
-    <div>
-      <Eyebrow>In numbers</Eyebrow>
-      <div className="mt-6 grid grid-cols-3 gap-3">
-        {aboutStats.map((stat, i) => (
-          <motion.div
-            key={stat.label}
-            initial={{ opacity: 0, y: 30, rotateX: 25, transformPerspective: 800 }}
-            animate={{ opacity: 1, y: 0, rotateX: 0, transformPerspective: 800 }}
-            transition={{ duration: 0.7, ease: EASE, delay: i * 0.1 }}
-            className="card p-4 sm:p-6"
-          >
-            <Counter value={stat.value} className="block font-display text-4xl font-semibold tracking-tight text-ink sm:text-6xl" />
-            <span className="mt-2 block text-xs text-muted sm:text-sm">{stat.label}</span>
-          </motion.div>
-        ))}
-      </div>
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 32 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+      transition={{ duration: 0.8, ease: EASE }}
+      className="group relative aspect-[4/5] overflow-hidden rounded-[1.5rem] border border-line bg-green-pale lg:col-span-4 lg:row-span-2 lg:aspect-auto lg:min-h-[34rem]"
+    >
+      {/* shutter bars */}
+      {[0, 1, 2, 3].map((i) => (
+        <motion.span
+          key={i}
+          aria-hidden="true"
+          className="absolute inset-y-0 z-10 bg-bg"
+          style={{ left: `${i * 25}%`, width: "25.5%", transformOrigin: "top" }}
+          initial={{ scaleY: 1 }}
+          whileInView={{ scaleY: 0 }}
+          viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+          transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1], delay: 0.1 + i * 0.08 }}
+        />
+      ))}
+      <motion.img
+        src={profileImage.src}
+        alt={profileImage.alt}
+        style={{ y: imgY }}
+        className="absolute inset-0 h-[116%] w-full -translate-y-[7%] object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-105"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+
       <motion.div
         initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: EASE, delay: 0.35 }}
-        className="mt-8 flex gap-3"
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.7, ease: EASE, delay: 0.8 }}
+        className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-3 text-white"
       >
-        <Quote className="mt-1 h-5 w-5 shrink-0 text-green" />
-        <p className="font-display text-2xl font-medium leading-snug tracking-tight text-ink-soft sm:text-3xl">{aboutQuote}</p>
+        <div>
+          <p className="font-display text-lg font-semibold tracking-tight sm:text-xl">R4lph Matthew Punzalan</p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-white/75">
+            <MapPin className="h-3.5 w-3.5" /> Isabela, Philippines
+          </p>
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur-md">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-green" />
+          </span>
+          Available
+        </span>
       </motion.div>
+    </motion.div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Intro — who I am, in a sentence and a paragraph, plus actions    */
+/* ------------------------------------------------------------------ */
+function Actions() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <button
+        type="button"
+        onClick={() => scrollToTarget("#contact")}
+        className="group inline-flex items-center gap-2 rounded-full bg-ink py-2 pl-5 pr-2 text-sm font-semibold text-bg"
+      >
+        Let&apos;s talk
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green text-ink transition-transform duration-300 group-hover:rotate-45">
+          <ArrowUpRight className="h-4 w-4" />
+        </span>
+      </button>
+      <a
+        href={resumePdfUrl}
+        download={resumeDownloadName}
+        className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-2 text-sm font-semibold text-ink transition-colors hover:border-green/40"
+      >
+        <Download className="h-4 w-4" /> Résumé
+      </a>
     </div>
   );
 }
 
+function Intro() {
+  return (
+    <Tile className="lg:col-span-8" delay={0.05}>
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-green/15 blur-3xl" />
+      <div className="relative flex h-full flex-col">
+        <Label>Introduction</Label>
+        <p className="mt-4 max-w-2xl font-display text-[clamp(1.4rem,2.4vw,2rem)] font-medium leading-snug tracking-[-0.025em] text-ink text-pretty">
+          Based in Isabela, Philippines. I write React and TypeScript, design in Figma, and cut video in Premiere and DaVinci, so one
+          person can take a product from first sketch to launch, and tell its story after.
+        </p>
+        <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted text-pretty">{aboutSummary}</p>
+        <div className="mt-8">
+          <Actions />
+        </div>
+      </div>
+    </Tile>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Numbers — experience counters and measured results               */
+/* ------------------------------------------------------------------ */
+function Numbers() {
+  return (
+    <Tile className="lg:col-span-8" delay={0.1}>
+      <Label>By the numbers</Label>
+      <div className="mt-5 grid grid-cols-3">
+        {aboutStats.map((s, i) => (
+          <div key={s.label} className={cn("relative", i > 0 && "border-l border-line pl-4 sm:pl-8")}>
+            <Counter value={s.value} className="block font-display text-[clamp(2.2rem,4.6vw,3.8rem)] font-semibold leading-none tracking-[-0.05em] text-ink" />
+            <span className="mt-2 block text-xs text-muted sm:text-sm">{s.label}</span>
+          </div>
+        ))}
+      </div>
+      <ul className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 sm:grid-cols-4">
+        {aboutImpact.map((s) => (
+          <li key={s.label}>
+            <Counter value={s.value} className="block font-display text-2xl font-semibold leading-none tracking-[-0.04em] text-green-dark sm:text-3xl" />
+            <span className="mt-2 block text-xs leading-snug text-muted sm:text-[13px]">{s.label}</span>
+          </li>
+        ))}
+      </ul>
+    </Tile>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Disciplines — build, design, edit side by side                   */
+/* ------------------------------------------------------------------ */
+function Disciplines() {
+  return (
+    <div className="grid gap-4 md:grid-cols-3 lg:col-span-12">
+      {aboutModes.map((m, i) => {
+        const Icon = m.icon;
+        return (
+          <Tile key={m.id} delay={i * 0.08} className="group flex flex-col">
+            <div className="flex items-start justify-between">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-ink text-green transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105">
+                <Icon className="h-5 w-5" />
+              </span>
+              <span className="font-display text-sm font-semibold tabular-nums text-muted">0{i + 1}</span>
+            </div>
+            <h3 className="mt-6 font-display text-3xl font-semibold tracking-[-0.03em] text-ink">{m.label}</h3>
+            <p className="mt-2 font-display text-lg font-medium leading-snug tracking-tight text-ink">{m.headline}</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted">{m.body}</p>
+            <ul className="mt-auto flex flex-wrap gap-1.5 pt-6">
+              {m.tags.map((t) => (
+                <li key={t} className="rounded-full border border-line bg-bg px-3 py-1 text-xs font-medium text-ink-soft">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </Tile>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Education and awards                                             */
+/* ------------------------------------------------------------------ */
+function Credentials() {
+  return (
+    <div className="grid gap-4 lg:col-span-12 lg:grid-cols-[5fr_7fr]">
+      <Tile className="flex flex-col">
+        <Label>Education</Label>
+        <span className="mt-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-green-pale text-green-dark">
+          <GraduationCap className="h-5 w-5" />
+        </span>
+        <p className="mt-5 font-display text-2xl font-semibold leading-tight tracking-[-0.025em] text-ink">{aboutEducation.degree}</p>
+        <p className="mt-1.5 text-[15px] text-muted">{aboutEducation.school}</p>
+        <span className="mt-auto inline-flex w-fit pt-6">
+          <span className="rounded-full border border-line bg-bg px-3 py-1 text-xs font-medium tabular-nums text-ink-soft">{aboutEducation.period}</span>
+        </span>
+      </Tile>
+
+      <Tile delay={0.08}>
+        <Label>Certifications &amp; awards</Label>
+        <ul className="mt-3 divide-y divide-line">
+          {aboutAwards.map((a) => (
+            <li key={a.title} className="flex items-center gap-4 py-4 first:pt-3 last:pb-0">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-pale text-green-dark">
+                <Award className="h-5 w-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-lg font-semibold tracking-tight text-ink">{a.title}</p>
+                <p className="text-sm text-muted">{a.detail}</p>
+              </div>
+              <span className="shrink-0 rounded-full border border-line bg-bg px-3 py-1 text-xs font-medium tabular-nums text-ink-soft">{a.year}</span>
+            </li>
+          ))}
+        </ul>
+      </Tile>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 function PrinciplesBand() {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
@@ -117,7 +323,7 @@ function PrinciplesBand() {
   const x2 = useTransform(scrollYProgress, [0, 1], ["-30%", "0%"]);
   const row = [...aboutPrinciples, ...aboutPrinciples, ...aboutPrinciples];
   return (
-    <div ref={ref} className="relative z-10 select-none overflow-hidden py-16" aria-label={aboutPrinciples.join(", ")}>
+    <div ref={ref} className="relative z-10 select-none overflow-hidden bg-bg py-16" aria-label={aboutPrinciples.join(", ")}>
       {[x1, x2].map((x, r) => (
         <motion.div key={r} style={{ x }} className="flex w-max items-center gap-10 whitespace-nowrap py-2" aria-hidden="true">
           {row.map((p, i) => (
@@ -140,79 +346,29 @@ function PrinciplesBand() {
 }
 
 /**
- * About — a pinned, scroll-driven story.
- * Left: Ralph's portrait rebuilt from particles (WebGL). Right: five short steps.
+ * About — a bento layout where everything is visible at once:
+ * a scroll-lit statement, then portrait + intro + numbers, three disciplines,
+ * and education with awards.
  */
 export function About() {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  // particles gather while the section slides into view, so the real photo is ready when it pins
-  const { scrollYProgress: enter } = useScroll({ target: ref, offset: ["start 0.95", "start 0.05"] });
-  const assemble = useTransform(enter, [0, 1], [0.05, 1], { clamp: true });
-  const stepValue = useTransform(scrollYProgress, (v) => Math.min(STEPS.length - 1, Math.floor(v * STEPS.length)));
-  const [step, setStep] = useState(0);
-  useMotionValueEvent(stepValue, "change", (v) => setStep(v));
-
-  const goTo = (i: number) => {
-    const el = ref.current;
-    if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    const span = el.offsetHeight - window.innerHeight;
-    scrollToTarget(top + span * ((i + 0.5) / STEPS.length));
-  };
-
   return (
     <>
-      <section ref={ref} id="about" aria-label="About" className="relative z-10" style={{ height: `${STEPS.length * 85 + 40}vh` }}>
-        <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden lg:grid lg:grid-cols-2">
-          {/* WebGL portrait */}
-          <div className="relative h-[42svh] w-full shrink-0 lg:h-full">
-            <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(50%_50%_at_50%_50%,rgba(34,197,94,0.14),transparent_70%)]" />
-            <SafeGL>
-              <PortraitParticles src={profileImage.src} assemble={assemble} step={stepValue} />
-            </SafeGL>
-            <div className="pointer-events-none absolute inset-x-4 bottom-3 flex items-end justify-between gap-3 sm:inset-x-8 sm:bottom-8 lg:bottom-12 lg:left-12">
-              <div>
-                <span className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-ink">
-                  <span className="h-2 w-2 rounded-full bg-green" /> Open to work
-                </span>
-                <p className="mt-2 hidden font-display text-lg font-semibold tracking-tight text-ink sm:block">R4lph Matthew Punzalan</p>
-                <p className="hidden items-center gap-1 text-sm text-muted sm:flex">
-                  <MapPin className="h-3.5 w-3.5" /> Isabela, Philippines
-                </p>
-              </div>
-              <span className="hidden items-center gap-1.5 text-xs text-muted lg:flex">
-                <Sparkles className="h-3.5 w-3.5 text-green" /> Hover the photo
-              </span>
-            </div>
+      <section id="about" aria-label="About" className="relative z-10 overflow-x-clip bg-bg pb-10 pt-28 sm:pt-40">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(40%_30%_at_90%_5%,rgba(34,197,94,0.10),transparent_70%)]" />
+        <div className="container-x relative">
+          <Reveal y={12}>
+            <Eyebrow>About me</Eyebrow>
+          </Reveal>
+          <div className="mt-6 sm:mt-8">
+            <Statement />
           </div>
 
-          {/* story */}
-          <div className="relative flex min-h-0 flex-1 flex-col justify-center px-5 pb-6 sm:px-10 lg:pl-6 lg:pr-[max(2.5rem,calc((100vw-1280px)/2+2.5rem))]">
-            <div key={step} className="min-h-0">
-              <StepBody step={step} />
-            </div>
-
-            {/* step navigation */}
-            <nav aria-label="About steps" className="mt-8 hidden flex-wrap gap-2 sm:flex lg:mt-12">
-              {STEPS.map((label, i) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => goTo(i)}
-                  aria-current={i === step ? "step" : undefined}
-                  className={cn(
-                    "relative overflow-hidden rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm",
-                    i === step ? "border-ink bg-ink text-bg" : "border-line text-muted hover:text-ink",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </nav>
-            <div className="mt-5 h-1 w-full max-w-md shrink-0 overflow-hidden rounded-full bg-line sm:mt-4">
-              <motion.div style={{ scaleX: scrollYProgress }} className="h-full origin-left rounded-full bg-gradient-to-r from-green-dark to-green" />
-            </div>
+          <div className="mt-14 grid gap-4 sm:mt-20 lg:grid-cols-12">
+            <Portrait />
+            <Intro />
+            <Numbers />
+            <Disciplines />
+            <Credentials />
           </div>
         </div>
       </section>

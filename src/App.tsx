@@ -12,8 +12,8 @@ import { Footer } from "./components/sections/Footer";
 import { Hero } from "./components/sections/Hero";
 import { Navbar } from "./components/sections/Navbar";
 import { Projects } from "./components/sections/Projects";
+import { Services } from "./components/sections/Services";
 import { Skills } from "./components/sections/Skills";
-import { Workflow } from "./components/sections/Workflow";
 import { initSmoothScroll } from "./lib/scroll";
 
 // three.js is code-split so the page text paints before the 3D bundle loads
@@ -52,9 +52,7 @@ function App() {
           <SectionFrame sheet>
             <Skills />
           </SectionFrame>
-          <SectionFrame exit={false}>
-            <Workflow />
-          </SectionFrame>
+          <Services />
           <Contact />
         </main>
         <Footer />

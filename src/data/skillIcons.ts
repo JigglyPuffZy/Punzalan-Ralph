@@ -207,6 +207,62 @@ export const skillBrands: Record<string, SkillBrand> = {
     accent: "#000020",
   },
 
+  "Adobe XD": {
+    icon: devicon("xd", "plain"),
+    url: "https://helpx.adobe.com/xd/get-started.html",
+    domain: "adobe.com",
+    accent: "#FF61F6",
+  },
+  "Next.js": {
+    icon: si("nextdotjs", "000000"),
+    darkIcon: si("nextdotjs", "FFFFFF"),
+    url: "https://nextjs.org",
+    domain: "nextjs.org",
+    accent: "#000000",
+  },
+  "Alpine.js": {
+    icon: si("alpinedotjs", "8BC0D0"),
+    url: "https://alpinejs.dev",
+    domain: "alpinejs.dev",
+    accent: "#8BC0D0",
+  },
+  "REST APIs": {
+    icon: favicon("restfulapi.net"),
+    url: "https://restfulapi.net",
+    domain: "restfulapi.net",
+    accent: "#16A34A",
+  },
+  Firebase: {
+    icon: devicon("firebase", "plain"),
+    url: "https://firebase.google.com",
+    domain: "firebase.google.com",
+    accent: "#FFCA28",
+  },
+  "OpenAI API": {
+    icon: favicon("openai.com"),
+    url: "https://platform.openai.com",
+    domain: "openai.com",
+    accent: "#412991",
+  },
+  "Gemini API": {
+    icon: si("googlegemini", "8E75B2"),
+    url: "https://ai.google.dev",
+    domain: "ai.google.dev",
+    accent: "#8E75B2",
+  },
+  Git: {
+    icon: devicon("git"),
+    url: "https://git-scm.com",
+    domain: "git-scm.com",
+    accent: "#F05032",
+  },
+  Dart: {
+    icon: devicon("dart"),
+    url: "https://dart.dev",
+    domain: "dart.dev",
+    accent: "#0175C2",
+  },
+
   "Adobe Premiere Pro": {
     icon: devicon("premierepro", "plain"),
     url: "https://www.adobe.com/products/premiere.html",

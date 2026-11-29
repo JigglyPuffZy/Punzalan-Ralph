@@ -12,9 +12,12 @@ import keaBabiesVideo from "../assets/SampleTas-KeaBabies.mp4";
 import laborlinkzMobile from "../assets/LaborLinkz.png";
 import laborlinkzUi from "../assets/LaborLinkz Figma.png";
 import marianPottery from "../assets/Marian's.png";
+import personalDesignStudio from "../assets/personal-design-studio.png";
+import pstoCagayan from "../assets/psto-cagayan.png";
 import plantoUi from "../assets/planto web.png";
 import plantpalUi from "../assets/Plantpal.png";
 import quizWhirl from "../assets/QuizWHirl.png";
+import sf10RecordManagement from "../assets/sf10-record-management.png";
 import sourcingAnalysis from "../assets/sourcing analysis web.png";
 import triregMobile from "../assets/Trireg mobile.png";
 import triregUi from "../assets/trireg mobile figma.png";
@@ -27,6 +30,9 @@ import vtrackWeb from "../assets/vtrack web dashboard.png";
 
 /** Project preview images keyed by project id */
 export const projectImages: Record<string, string> = {
+  "sf10-record-management": sf10RecordManagement,
+  "psto-cagayan": pstoCagayan,
+  "personal-design-studio": personalDesignStudio,
   "trireg-web": triregWeb,
   "vtrack-web": vtrackWeb,
   "doctor-santi": doctorSanti,

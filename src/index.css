@@ -227,3 +227,111 @@
     0 -30px 80px -60px rgba(11, 20, 16, 0.35),
     0 40px 120px -80px rgba(21, 128, 61, 0.35);
 }
+
+/* ---------- Career map pins ---------- */
+.career-pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.career-pin__badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid #22c55e;
+  box-shadow: 0 10px 24px -10px rgba(11, 20, 16, 0.55);
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s;
+}
+.career-pin__badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+}
+.career-pin__initials {
+  font: 600 12px var(--font-display);
+  color: #15803d;
+}
+.career-pin::after {
+  content: "";
+  width: 2px;
+  height: 10px;
+  background: #22c55e;
+  border-radius: 2px;
+}
+.career-pin__label {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  white-space: nowrap;
+  font: 600 12px var(--font-display);
+  color: #0b1410;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #e3e9e4;
+  border-radius: 999px;
+  padding: 3px 10px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+}
+.career-pin:hover .career-pin__label,
+.career-pin.is-active .career-pin__label {
+  opacity: 1;
+  transform: translateY(0);
+}
+.career-pin.is-active {
+  z-index: 5;
+}
+.career-pin.is-active .career-pin__badge {
+  transform: scale(1.35);
+  border-color: #15803d;
+}
+.career-pin__pulse {
+  position: absolute;
+  top: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.35);
+  opacity: 0;
+}
+.career-pin.is-active .career-pin__pulse {
+  animation: pulse-ring 1.8s var(--ease-out-expo) infinite;
+}
+.career-home {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.career-home__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #0b1410;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.25);
+}
+.career-home .career-pin__label {
+  opacity: 1;
+  transform: none;
+  bottom: calc(100% + 8px);
+  background: #0b1410;
+  color: #fff;
+  border-color: #0b1410;
+}
+.career-home.is-quiet .career-pin__label {
+  opacity: 0;
+}
+.maplibregl-ctrl-attrib {
+  font-size: 10px;
+}

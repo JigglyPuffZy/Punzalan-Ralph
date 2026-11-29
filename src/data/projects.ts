@@ -23,13 +23,43 @@ export const projectCategories: { id: ProjectCategory; label: string }[] = [
 
 export const projects: Project[] = [
   {
+    id: "sf10-record-management",
+    title: "SF10 Record Management",
+    category: "web",
+    description:
+      "A school records and grade portal for Regional Science High School for Region II, with separate admin, teacher, and student access for managing SF10 records, maintaining class records, and viewing student grades.",
+    featured: true,
+    accent: "#241DCE",
+    accentSecondary: "#EEF0FF",
+  },
+  {
+    id: "psto-cagayan",
+    title: "PSTO Cagayan",
+    category: "web",
+    description:
+      "A firm management platform for PSTO Cagayan featuring Supabase authentication with admin and superadmin roles, a dashboard tracking firm totals, assistance amounts, district and sector summaries, and projects needing attention, a searchable, filterable, and sortable firm registry with add, edit, and delete tools, board and table views, and proposal PDF uploads, an interactive map for finding firms and managing location pins with project details, and an About page outlining the office's mission, territory, and supported sectors.",
+    featured: true,
+    accent: "#2563EB",
+    accentSecondary: "#EFF6FF",
+  },
+  {
+    id: "personal-design-studio",
+    title: "Personal Design Studio",
+    category: "web",
+    description:
+      "A private, offline design and photo-editing studio for posters, social posts, and flyers. Start with 31 ready-made templates, refine layouts with rulers and smart guides, remove backgrounds on your device, and export designs as PNG, JPG, PDF, or SVG.",
+    featured: true,
+    accent: "#15803D",
+    accentSecondary: "#F0FDF4",
+  },
+  {
     id: "trireg-web",
     title: "TriReg Web",
     role: "Front-End Developer",
     period: "May 2025 – October 2025",
     category: "web",
     description:
-      "A tricycle permit registration platform built for local government—operators sign up through the web portal, get QR codes for verification, and receive SMS updates, while admins handle registrations and receipts from a single dashboard. Shipped as part of a freelance client team using React and Vite.",
+      "A tricycle permit registration platform built for local government. Operators sign up through the web portal, get QR codes for verification, and receive SMS updates, while admins handle registrations and receipts from a single dashboard. Shipped as part of a freelance client team using React and Vite.",
     featured: true,
     accent: "#22C55E",
     accentSecondary: "#F0FDF4",
@@ -41,7 +71,7 @@ export const projects: Project[] = [
     period: "May 2025 – October 2025",
     category: "web",
     description:
-      "Violator tracking system for PNP and LGU Cabagan—built so authorities can log violators, issue citations, compute fines automatically, and send SMS alerts when action is needed. Available on web and mobile for both field and office workflows, delivered with a freelance client team.",
+      "Violator tracking system for PNP and LGU Cabagan, built so authorities can log violators, issue citations, compute fines automatically, and send SMS alerts when action is needed. Available on web and mobile for both field and office workflows, delivered with a freelance client team.",
     featured: true,
     accent: "#16A34A",
     accentSecondary: "#ECFDF5",
@@ -52,7 +82,8 @@ export const projects: Project[] = [
     role: "Full-Stack Developer",
     period: "July 2025",
     category: "web",
-    description: "Healthcare platform connecting patients with medical professionals.",
+    description:
+      "AI-powered virtual veterinarian that gives pet owners instant pet-care advice. Built with React, TypeScript, Node.js and the OpenAI API.",
     featured: true,
     accent: "#059669",
     accentSecondary: "#F0FDF4",
@@ -64,7 +95,7 @@ export const projects: Project[] = [
     period: "March 2026 – June 2026",
     category: "web",
     description:
-      "Admin workspace for DOST Region II CEST program—project records, analytics, monitoring, reports, trainings, and guest access in one dashboard.",
+      "Admin workspace for DOST Region II CEST program with project records, analytics, monitoring, reports, trainings, and guest access in one dashboard.",
     featured: true,
     url: "https://cest-dashboarddd.vercel.app/",
     accent: "#22C55E",
@@ -90,7 +121,7 @@ export const projects: Project[] = [
     period: "2026",
     category: "web",
     description:
-      "Case management dashboard for DOST OSG—live case overview, status tracking, hearing calendar, and search across dockets and remarks.",
+      "Case management dashboard for DOST OSG with a live case overview, status tracking, hearing calendar, and search across dockets and remarks.",
     featured: true,
     url: "https://osg-dost.vercel.app/",
     accent: "#2563EB",
@@ -103,7 +134,7 @@ export const projects: Project[] = [
     period: "2026",
     category: "web",
     description:
-      "DOST Region II dashboard for training evaluation analytics—track feedback, review program results, and monitor training outcomes in one place.",
+      "DOST Region II dashboard for training evaluation analytics. Track feedback, review program results, and monitor training outcomes in one place.",
     featured: true,
     url: "https://evaluation-tracker.vercel.app/",
     accent: "#0891B2",
@@ -113,9 +144,10 @@ export const projects: Project[] = [
     id: "initify",
     title: "Initify",
     role: "UI/UX Designer & Front-End Developer",
+    period: "August 2026 – September 2026",
     category: "mobile",
     description:
-      "Mobile decision-support app for Tuguegarao City—heat-risk alerts, health profiles, emergency hotlines, and multilingual check-ins in one polished interface.",
+      "Mobile decision-support app for Tuguegarao City with heat-risk alerts, health profiles, emergency hotlines, and multilingual check-ins in one polished interface.",
     featured: true,
     accent: "#2563EB",
     accentSecondary: "#EFF6FF",
@@ -124,9 +156,10 @@ export const projects: Project[] = [
     id: "catcal",
     title: "CatCal",
     role: "UI/UX Designer & Front-End Developer",
+    period: "August 2026 – September 2026",
     category: "mobile",
     description:
-      "Smart nutrition app for cats—QR registration, MER coefficient tracking, calorie breakdowns, and multi-cat dashboards with a clean dark UI.",
+      "Smart nutrition app for cats with QR registration, MER coefficient tracking, calorie breakdowns, and multi-cat dashboards with a clean dark UI.",
     featured: true,
     accent: "#22C55E",
     accentSecondary: "#0F172A",
@@ -135,12 +168,24 @@ export const projects: Project[] = [
     id: "hiraya",
     title: "Hiraya",
     role: "UI/UX Designer & Front-End Developer",
+    period: "August 2026 – September 2026",
     category: "mobile",
     description:
-      "Heat safety companion for Tuguegarao—personalized risk scores from live weather, daily check-ins, and health profile setup for safer days outdoors.",
+      "Heat safety companion for Tuguegarao with personalized risk scores from live weather, daily check-ins, and health profile setup for safer days outdoors.",
     featured: true,
     accent: "#F97316",
     accentSecondary: "#0F172A",
+  },
+  {
+    id: "calora",
+    title: "Calora",
+    role: "Mobile Developer",
+    period: "May 2026",
+    category: "mobile",
+    description:
+      "Mobile calorie-tracking app for logging meals, monitoring daily nutrition and setting health goals. Built with React Native (Expo) and Supabase.",
+    accent: "#F97316",
+    accentSecondary: "#FFF7ED",
   },
   {
     id: "marian-pottery",
@@ -182,8 +227,10 @@ export const projects: Project[] = [
     id: "laborlinkz",
     title: "LaborLinkz",
     role: "Front-End Developer / UI/UX",
+    period: "November 2023 – January 2024",
     category: "mobile",
-    description: "Labor marketplace connecting workers with opportunities.",
+    description:
+      "Job-matching app for blue-collar workers with role-based dashboards, built with React.js and Figma. Presented at a national research conference in Boracay.",
     accent: "#22C55E",
     accentSecondary: "#F8FAFC",
   },
@@ -264,7 +311,7 @@ export const projects: Project[] = [
   },
   {
     id: "arc-ui-web",
-    title: "ARC — Australian Rewards Club (Web)",
+    title: "ARC: Australian Rewards Club (Web)",
     category: "uiux",
     description: "Landing page and member experience for Australian Rewards Club.",
     url: "https://www.figma.com/design/yMTyPxE0fDEwOBf3qAqPNP/ARC-WEB?node-id=0-1&p=f&t=Ko3FbWaPHcuRAI0D-0",

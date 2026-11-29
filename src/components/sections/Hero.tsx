@@ -65,7 +65,7 @@ export function Hero() {
           />
 
           <motion.p {...fadeUp(0.6, ready)} className="mt-8 max-w-xl text-lg leading-relaxed text-muted text-pretty sm:text-xl">
-            I&apos;m Ralph — a <span className="font-medium text-ink">front-end developer</span>,{" "}
+            I&apos;m Ralph, a <span className="font-medium text-ink">front-end developer</span>,{" "}
             <span className="font-medium text-ink">UI/UX designer</span> and{" "}
             <span className="font-medium text-ink">video editor</span>. I build websites and apps that are clear, fast
             and easy to use.

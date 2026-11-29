@@ -10,19 +10,21 @@ export const skillGroups: SkillGroup[] = [
   {
     id: "design",
     title: "Design & Creative",
-    skills: ["Figma", "Canva", "Photoshop", "Framer Motion", "DaVinci Resolve", "CapCut"],
+    skills: ["Figma", "Adobe XD", "Canva", "Photoshop", "Framer Motion", "DaVinci Resolve", "CapCut"],
   },
   {
     id: "frontend",
     title: "Frontend",
     skills: [
       "React",
+      "Next.js",
       "TypeScript",
       "JavaScript",
       "Tailwind CSS",
       "Vite",
       "HTML",
       "CSS",
+      "Alpine.js",
       "Angular",
       "React Native",
     ],
@@ -30,7 +32,21 @@ export const skillGroups: SkillGroup[] = [
   {
     id: "backend",
     title: "Backend & DevOps",
-    skills: ["Node.js", "Express", "Laravel", "PHP", "MongoDB", "Supabase", "GitHub", "Vercel"],
+    skills: [
+      "Node.js",
+      "Express",
+      "REST APIs",
+      "Laravel",
+      "PHP",
+      "MongoDB",
+      "Supabase",
+      "Firebase",
+      "OpenAI API",
+      "Gemini API",
+      "Git",
+      "GitHub",
+      "Vercel",
+    ],
   },
   {
     id: "platforms",
@@ -42,6 +58,7 @@ export const skillGroups: SkillGroup[] = [
       "Elementor",
       "GoHighLevel",
       "Flutter",
+      "Dart",
       "Expo Go",
     ],
   },
@@ -84,6 +101,7 @@ export const navLinks = [
   { href: "#experience", label: "Experience" },
   { href: "#projects", label: "Projects" },
   { href: "#skills", label: "Skills" },
+  { href: "#services", label: "Services" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -100,7 +118,7 @@ export const sectionHeaders = {
     eyebrow: "Experience",
     titleLead: "Career",
     titleAccent: "Journey",
-    subtitle: "Select a role to review responsibilities, tools, and outcomes.",
+    subtitle: "Government, startups and remote clients: the roles that shaped how I design and build.",
   },
   projects: {
     eyebrow: "Projects",
@@ -114,14 +132,14 @@ export const sectionHeaders = {
     titleLead: "Tools &",
     titleAccent: "Technologies",
     subtitle:
-      "From design systems to production code — a stack built for shipping polished digital experiences.",
+      "From design systems to production code, a stack built for shipping polished digital experiences.",
   },
   workflow: {
     eyebrow: "Workflow",
     titleLead: "From Idea to",
     titleAccent: "Launch",
     subtitle:
-      "How I move from concept to shipped product — and from raw footage to final cut.",
+      "How I move from concept to shipped product, and from raw footage to final cut.",
   },
   contact: {
     eyebrow: "Contact",
@@ -166,10 +184,10 @@ export const heroCopy = {
 export const profileImage = {
   src: profilePhoto,
   fallback: "/images/profile.jpg",
-  alt: "R4lph Matthew Punzalan — Front-end Developer, UI/UX Designer & Video Editor",
+  alt: "R4lph Matthew Punzalan, Front-end Developer, UI/UX Designer & Video Editor",
 };
 
 export const brandLogo = {
   src: "/images/logo.png",
-  alt: "R4lph — Front-end Developer, UI/UX Designer & Video Editor",
+  alt: "R4lph, Front-end Developer, UI/UX Designer & Video Editor",
 };
