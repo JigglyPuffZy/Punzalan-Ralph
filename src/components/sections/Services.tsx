@@ -1,186 +1,126 @@
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { ArrowUpRight, Check, Clapperboard, Code2, LayoutTemplate, MessagesSquare, PenTool, Timer, Workflow, type LucideIcon } from "lucide-react";
-import { type PointerEvent } from "react";
+import { motion } from "framer-motion";
+import { ArrowRight, ArrowUpRight, Check, Code2, Database, Globe2, Layers3, MousePointer2, Play, ShieldCheck, Sparkles } from "lucide-react";
 import { scrollToTarget } from "../../lib/scroll";
-import { cn } from "../../lib/utils";
 import { ACCENT_CLASS, EASE, Eyebrow, Reveal, SplitText, TITLE_CLASS } from "../fx/Motion";
+import "./services.css";
 
-interface Service {
-  icon: LucideIcon;
-  title: string;
-  blurb: string;
-  deliverables: string[];
-  stack: string;
+const services = [
+  {
+    id: "build", label: "01 / Development", title: "Built for the real world.",
+    description: "From the first click to the database behind it. Complete web apps that feel effortless to use and are built to grow.",
+    tags: ["Full-stack applications", "APIs & authentication", "Dashboards"],
+    tools: "React / Next.js / Node.js / Supabase", action: "Let's build your app",
+  },
+  {
+    id: "design", label: "02 / UI & UX", title: "Clarity in every click.",
+    description: "Turn complex ideas into intuitive experiences. Thoughtful flows, expressive interfaces, and a design system that holds it all together.",
+    tags: ["Web & mobile design", "Prototypes", "Design systems"],
+    tools: "Figma / User flows / Interactive prototypes", action: "Let's shape your idea",
+  },
+  {
+    id: "cms", label: "03 / Websites & CMS", title: "Your brand. A better home.",
+    description: "A distinctive website with room for your story. Easy to navigate, responsive on every screen, and simple for your team to update.",
+    tags: ["Business websites", "Landing pages", "Content management"],
+    tools: "WordPress / Elementor / Divi", action: "Let's create your website",
+  },
+  {
+    id: "video", label: "04 / Video & motion", title: "Make them stop scrolling.",
+    description: "Give your story rhythm, character, and a reason to keep watching. Polished edits for product launches, brands, and social feeds.",
+    tags: ["Brand & product videos", "Reels", "Motion graphics"],
+    tools: "Premiere Pro / DaVinci Resolve / CapCut", action: "Let's tell your story",
+  },
+] as const;
+
+function BrowserBar({ label }: { label: string }) {
+  return <div className="svc-browser-bar"><span className="svc-dots"><i /><i /><i /></span><span>{label}</span><Globe2 size={11} /></div>;
 }
 
-const SERVICES: Service[] = [
-  {
-    icon: Code2,
-    title: "Full-stack web development",
-    blurb: "Complete web applications with responsive interfaces, backend APIs, authentication and database integration.",
-    deliverables: ["Dashboards & web apps", "Backend APIs & authentication", "Database design & integration", "Deployment on Vercel"],
-    stack: "React · Next.js · TypeScript · Node.js · Supabase",
-  },
-  {
-    icon: PenTool,
-    title: "UI/UX design",
-    blurb: "Interfaces that are easy to use and good to look at, from first wireframe to a clickable prototype.",
-    deliverables: ["Wireframes & user flows", "High-fidelity UI in Figma", "Clickable prototypes", "Reusable design systems"],
-    stack: "Figma · Prototyping · Design systems",
-  },
-  {
-    icon: LayoutTemplate,
-    title: "CMS & website builds",
-    blurb: "Sites your team can update without a developer, set up properly and styled to match your brand.",
-    deliverables: ["WordPress & Elementor sites", "Divi and theme customisation", "Content structure & SEO basics", "Hand-off and training"],
-    stack: "WordPress · Elementor · Divi",
-  },
-  {
-    icon: Clapperboard,
-    title: "Video editing",
-    blurb: "Edits with rhythm and clarity for brands, programmes and social channels, cut, coloured and mixed.",
-    deliverables: ["Promos & explainer videos", "Reels and short-form content", "Motion titles & transitions", "Colour and sound polish"],
-    stack: "Premiere Pro · DaVinci Resolve · CapCut",
-  },
-];
-
-const PROMISES: { icon: LucideIcon; title: string; body: string }[] = [
-  { icon: Workflow, title: "Design + build in one", body: "No hand-off gaps between designer and developer." },
-  { icon: MessagesSquare, title: "Clear communication", body: "Regular updates and a shared plan from day one." },
-  { icon: Timer, title: "Shipped on schedule", body: "Scoped milestones so you always know what's next." },
-];
-
-function ServiceCard({ s, i }: { s: Service; i: number }) {
-  const Icon = s.icon;
-  const mx = useMotionValue(0.5);
-  const my = useMotionValue(0.5);
-  const rx = useSpring(useTransform(my, [0, 1], [6, -6]), { stiffness: 160, damping: 18 });
-  const ry = useSpring(useTransform(mx, [0, 1], [-6, 6]), { stiffness: 160, damping: 18 });
-
-  const onMove = (e: PointerEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    mx.set((e.clientX - r.left) / r.width);
-    my.set((e.clientY - r.top) / r.height);
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-  };
-  const onLeave = () => {
-    mx.set(0.5);
-    my.set(0.5);
-  };
-
+/** Decorative product scenes drawn in code; these are illustrations, not controls. */
+function ServiceVisual({ kind }: { kind: typeof services[number]["id"] }) {
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 0.9, ease: EASE, delay: (i % 2) * 0.12 }}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      style={{ rotateX: rx, rotateY: ry, transformPerspective: 1000 }}
-      className="card group relative flex flex-col overflow-hidden p-7 transition-shadow duration-500 hover:shadow-[0_40px_80px_-45px_rgba(21,128,61,0.6)] sm:p-8"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        style={{ background: "radial-gradient(460px circle at var(--mx,50%) var(--my,0%), rgba(34,197,94,0.12), transparent 45%)" }}
-      />
-      <span aria-hidden="true" className="text-outline pointer-events-none absolute right-7 top-7 font-display text-[3.5rem] font-semibold leading-none tracking-[-0.04em] sm:right-8 sm:top-8">
-        0{i + 1}
-      </span>
-      <div className="relative flex flex-1 flex-col">
-        <motion.span
-          initial={{ scale: 0.4, rotate: -40 }}
-          whileInView={{ scale: 1, rotate: 0 }}
-          viewport={{ once: true }}
-          transition={{ type: "spring", stiffness: 240, damping: 14, delay: 0.2 + (i % 2) * 0.12 }}
-          className="flex h-14 w-14 items-center justify-center rounded-2xl bg-ink text-green shadow-[0_12px_28px_-12px_rgba(34,197,94,0.7)] transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110"
-        >
-          <Icon className="h-6 w-6" />
-        </motion.span>
-        <h3 className="mt-7 font-display text-2xl font-semibold tracking-[-0.03em] text-ink sm:text-[1.7rem]">{s.title}</h3>
-        <p className="mt-2 text-[15px] leading-relaxed text-muted">{s.blurb}</p>
-        <ul className="mb-6 mt-5 grid gap-2 sm:grid-cols-2">
-          {s.deliverables.map((d, k) => (
-            <motion.li
-              key={d}
-              initial={{ opacity: 0, x: -10 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, ease: EASE, delay: 0.3 + k * 0.06 }}
-              className="flex gap-2 text-sm text-ink-soft"
-            >
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-green" strokeWidth={3} /> {d}
-            </motion.li>
-          ))}
-        </ul>
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-5">
-          <span className="text-xs font-medium text-muted">{s.stack}</span>
-          <button
-            type="button"
-            onClick={() => scrollToTarget("#contact")}
-            aria-label={`Ask about ${s.title}`}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-ink transition-all duration-300 group-hover:rotate-45 group-hover:border-ink group-hover:bg-ink group-hover:text-bg"
-          >
-            <ArrowUpRight className="h-4 w-4" />
-          </button>
+    <div className={`svc-scene svc-scene-${kind}`} aria-hidden="true">
+      <div className="svc-grid" />
+      {kind === "build" && <>
+        <div className="svc-window svc-app">
+          <BrowserBar label="Your next big thing" />
+          <div className="svc-dashboard">
+            <div className="svc-sidebar"><Layers3 size={16} /><i /><i /><i /><i /></div>
+            <div className="svc-dashboard-body">
+              <div className="svc-mini-heading"><span>Overview</span><span className="svc-live" /></div>
+              <div className="svc-stat"><div><small>Total activity</small><strong>Let’s grow.</strong></div><span>↗</span></div>
+              <div className="svc-chart">{[32, 50, 39, 67, 51, 78, 64, 91, 75, 100].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div>
+              <div className="svc-axis"><span>IDEA</span><span>LAUNCH</span></div>
+            </div>
+          </div>
         </div>
-      </div>
-    </motion.article>
+        <span className="svc-float svc-code"><Code2 size={15} /> Clean code. Real impact.</span>
+        <span className="svc-float svc-db"><Database size={16} /><span>Connected<small>Frontend ↔ Backend</small></span><span className="svc-live" /></span>
+      </>}
+      {kind === "design" && <>
+        <div className="svc-board">
+          <div className="svc-board-label"><Layers3 size={12} /> THE DESIGN CANVAS <span>↗</span></div>
+          <div className="svc-wireframe"><span /><span /><div><i /><i /><i /></div><span /></div>
+          <div className="svc-design-card"><span className="svc-eyebrow">MADE FOR PEOPLE</span><strong>A little less friction.<br />A lot more possibility.</strong><div className="svc-swatches"><i /><i /><i /><i /></div><span className="svc-prototype">Explore the possibilities <ArrowUpRight size={12} /></span></div>
+          <div className="svc-selection"><i /><i /><i /><i /></div>
+        </div>
+        <span className="svc-cursor"><MousePointer2 size={24} fill="currentColor" /><span>Ralph</span></span>
+        <span className="svc-float svc-design-float"><Sparkles size={14} /> Thoughtful by design</span>
+      </>}
+      {kind === "cms" && <>
+        <div className="svc-window svc-site">
+          <BrowserBar label="A space that's yours" />
+          <div className="svc-site-nav"><strong>studio<sup>®</sup></strong><span>About &nbsp; Work &nbsp; Contact</span></div>
+          <div className="svc-site-body"><div><span className="svc-eyebrow">A FRESH PERSPECTIVE</span><strong>Stand out.<br />Stay you.</strong><span className="svc-site-button">Discover more <ArrowUpRight size={11} /></span></div><div className="svc-sculpture"><i /><i /><i /></div></div>
+          <div className="svc-site-strip"><span>DESIGNED TO CONNECT</span><span>BUILT TO LAST ↗</span></div>
+        </div>
+        <div className="svc-cms-controls"><span><Layers3 size={13} /> Your content, your control</span><div><span>New chapter</span><span className="svc-publish"><Check size={11} /> Published</span></div></div>
+      </>}
+      {kind === "video" && <>
+        <div className="svc-video-frame"><span className="svc-video-label"><i /> THE NEXT FRAME</span><div className="svc-film-art"><i /><i /><i /></div><strong>Stories.<br /><span>In motion.</span></strong><span className="svc-play"><Play size={19} fill="currentColor" /></span><span className="svc-timecode">00:00:12:08</span></div>
+        <div className="svc-timeline"><div className="svc-ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span></div><div className="svc-video-track"><i /><i /><i /><i /></div><div className="svc-audio-track">{Array.from({ length: 38 }, (_, i) => <i key={i} style={{ height: `${25 + ((i * 17) % 70)}%` }} />)}</div><span className="svc-playhead" /></div>
+      </>}
+    </div>
   );
 }
 
-/** Services — what I can do for a client, plus a call to action. */
 export function Services() {
   return (
-    <section id="services" aria-label="Services" className="relative z-10 overflow-x-clip bg-bg py-28 sm:py-36">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(40%_30%_at_10%_20%,rgba(190,242,100,0.10),transparent_70%)]" />
-      <div className="container-x relative">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+    <section id="services" aria-label="Services" className="relative z-10 overflow-hidden bg-bg py-24 sm:py-32">
+      <div className="container-x">
+        <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
           <div>
-            <Reveal y={12}>
-              <Eyebrow>Services</Eyebrow>
-            </Reveal>
-            <SplitText as="h2" className={cn("mt-5", TITLE_CLASS)} segments={[{ text: "How I can" }, { text: "help.", className: ACCENT_CLASS }]} />
+            <Reveal y={12}><Eyebrow>What we can create</Eyebrow></Reveal>
+            <SplitText as="h2" className={`mt-5 ${TITLE_CLASS}`} segments={[{ text: "Good ideas." }, { text: "Made real.", className: ACCENT_CLASS }]} />
           </div>
-          <Reveal delay={0.15} className="max-w-md">
-            <p className="text-lg leading-relaxed text-muted">
-              Need a site, an app, a design or an edit? Pick what you need, or bundle them and get one person who owns it end to end.
-            </p>
-          </Reveal>
+          <Reveal className="max-w-sm" delay={0.1}><p className="text-lg leading-relaxed text-muted">Design, development, and a little motion. Everything your next chapter needs, from one creative partner.</p></Reveal>
         </div>
 
-        <div className="mt-14 grid gap-4 sm:mt-20 md:grid-cols-2">
-          {SERVICES.map((s, i) => (
-            <ServiceCard key={s.title} s={s} i={i} />
+        <div className="mt-12 grid gap-5 md:grid-cols-2 sm:mt-16 sm:gap-6">
+          {services.map((service, index) => (
+            <motion.article key={service.id} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.65, ease: EASE, delay: (index % 2) * 0.08 }} className="svc-offering group flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border border-line bg-surface">
+              <ServiceVisual kind={service.id} />
+              <div className="flex flex-1 flex-col p-6 sm:p-8">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-green-dark">{service.label}</p>
+                <h3 className="mt-3 font-display text-[clamp(1.6rem,2.7vw,2.15rem)] font-semibold leading-tight tracking-[-0.035em] text-ink">{service.title}</h3>
+                <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted sm:text-[15px]">{service.description}</p>
+                <ul className="mb-7 mt-5 flex flex-wrap gap-2">{service.tags.map(tag => <li key={tag} className="rounded-full border border-line px-3 py-1.5 text-[11px] font-medium text-ink-soft">{tag}</li>)}</ul>
+                <div className="mt-auto border-t border-line pt-5">
+                  <p className="text-[10px] leading-relaxed text-muted">{service.tools}</p>
+                  <button type="button" onClick={() => scrollToTarget("#contact")} className="mt-4 flex w-full items-center justify-between gap-4 text-left text-sm font-semibold text-ink">
+                    {service.action}<span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-pale text-green-dark transition-colors group-hover:bg-green-dark group-hover:text-bg"><ArrowUpRight size={18} /></span>
+                  </button>
+                </div>
+              </div>
+            </motion.article>
           ))}
         </div>
 
-        {/* why work with me */}
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          {PROMISES.map((p, i) => {
-            const Icon = p.icon;
-            return (
-              <motion.div
-                key={p.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7, ease: EASE, delay: i * 0.1 }}
-                className="flex gap-4 rounded-3xl border border-line bg-surface/60 p-5"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-pale text-green-dark">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <span>
-                  <span className="block font-semibold text-ink">{p.title}</span>
-                  <span className="block text-sm text-muted">{p.body}</span>
-                </span>
-              </motion.div>
-            );
-          })}
-        </div>
-
+        <Reveal className="mt-6" y={16}>
+          <div className="flex flex-col justify-between gap-6 rounded-[1.75rem] border border-line bg-green-pale px-6 py-7 sm:px-8 lg:flex-row lg:items-center">
+            <div className="flex items-center gap-4"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-green-dark/20 text-green-dark"><ShieldCheck size={22} /></span><div><p className="font-display text-xl font-semibold tracking-tight text-ink">One partner, from idea to launch.</p><p className="mt-1 text-sm text-muted">Clear updates. Thoughtful details. A handover you can build on.</p></div></div>
+            <button type="button" onClick={() => scrollToTarget("#contact")} className="inline-flex shrink-0 items-center justify-center gap-4 self-start rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-bg lg:self-auto">Tell me what you have in mind <ArrowRight size={16} /></button>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
