@@ -303,16 +303,16 @@ function GlobePanel({ active, className }: { active: string | null; className?: 
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
       transition={{ duration: 1, ease: EASE }}
-      className={cn("relative overflow-hidden rounded-[2rem] bg-[#030705] text-white shadow-[0_40px_120px_-36px_rgba(22,163,74,0.55)] ring-1 ring-white/10", className)}
+      className={cn("relative overflow-hidden rounded-[2rem] bg-[#030705] text-[#f8fafc] shadow-[0_40px_120px_-36px_rgba(22,163,74,0.55)] ring-1 ring-[#ffffff]/10", className)}
     >
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(55%_48%_at_50%_42%,rgba(74,222,128,0.22),transparent_68%)]" />
-      <SafeGL fallback={<div className="absolute inset-0 grid place-items-center text-sm text-white/50">3D view unavailable</div>}>
+      <SafeGL fallback={<div className="absolute inset-0 grid place-items-center text-sm text-[#cbd5e1]">3D view unavailable</div>}>
         <CareerGlobe stops={stops} home={{ lng: HOME.coords[0], lat: HOME.coords[1] }} active={active} />
       </SafeGL>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_46%,rgba(0,0,0,0.42)_100%)]" />
 
       {/* HUD */}
-      <div className="pointer-events-none absolute inset-x-5 top-5 flex items-start justify-between text-[10px] font-semibold uppercase tracking-[0.2em] text-white/50 sm:inset-x-6 sm:top-6">
+      <div className="pointer-events-none absolute inset-x-5 top-5 flex items-start justify-between text-[10px] font-semibold uppercase tracking-[0.2em] text-[#cbd5e1] sm:inset-x-6 sm:top-6">
         <span className="flex items-center gap-1.5">
           <Globe2 className="h-3.5 w-3.5 text-green" /> Career map
         </span>
@@ -331,7 +331,7 @@ function GlobePanel({ active, className }: { active: string | null; className?: 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: EASE }}
-            className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-md"
+            className="rounded-2xl border border-[#ffffff]/15 bg-[#030705]/90 p-4 text-[#f8fafc] backdrop-blur-md"
           >
             {role ? (
               <>
@@ -339,7 +339,7 @@ function GlobePanel({ active, className }: { active: string | null; className?: 
                   <MapPin className="h-3 w-3" /> {place?.remote ? "Remote client" : "On site"}
                 </p>
                 <p className="mt-1 font-display text-lg font-semibold leading-snug tracking-tight">{shortCompany(role.company)}</p>
-                <p className="truncate text-[13px] text-white/60">{place?.place ?? role.location}</p>
+                <p className="text-[13px] leading-relaxed text-[#cbd5e1]">{place?.place ?? role.location}</p>
               </>
             ) : (
               <>
@@ -347,7 +347,7 @@ function GlobePanel({ active, className }: { active: string | null; className?: 
                   <Home className="h-3 w-3" /> Home base
                 </p>
                 <p className="mt-1 font-display text-lg font-semibold tracking-tight">Santo Tomas, Isabela</p>
-                <p className="text-[13px] text-white/60">Open a role to see its location</p>
+                <p className="text-[13px] text-[#cbd5e1]">Open a role to see its location</p>
               </>
             )}
           </motion.div>
