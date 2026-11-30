@@ -172,7 +172,7 @@ export default function CareerGlobe({ stops, home, active }: { stops: GlobeStop[
         const hFov = 2 * Math.atan(Math.tan(vFov / 2) * (w / h));
         const radius = 122;
         // A little closer than a full fit — still the whole globe, just larger in the card.
-        return Math.max(radius / Math.tan(vFov / 2), radius / Math.tan(hFov / 2)) * 1.35;
+        return Math.max(radius / Math.tan(vFov / 2), radius / Math.tan(hFov / 2)) * 0.76;
       };
 
       let fit = fitZ(width, height);
