@@ -6,6 +6,7 @@ import { profileImage, resumeDownloadName, resumePdfUrl } from "../../data/site"
 import { scrollToTarget } from "../../lib/scroll";
 import { cn } from "../../lib/utils";
 import { Counter, EASE, Eyebrow, Reveal } from "../fx/Motion";
+import { AboutDisciplineVisual } from "./AboutDisciplineVisual";
 
 /* ------------------------------------------------------------------ */
 /* 1. Statement — big type that lights up word by word as you scroll,  */
@@ -86,7 +87,7 @@ function Statement() {
 /* ------------------------------------------------------------------ */
 /* Shared bento pieces                                                 */
 /* ------------------------------------------------------------------ */
-function Tile({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+function Tile({ children, className, delay = 0, padded = true }: { children: ReactNode; className?: string; delay?: number; padded?: boolean }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 32 }}
@@ -94,7 +95,8 @@ function Tile({ children, className, delay = 0 }: { children: ReactNode; classNa
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
       transition={{ duration: 0.8, ease: EASE, delay }}
       className={cn(
-        "card relative overflow-hidden p-6 transition-[border-color,box-shadow] duration-500 hover:border-green/30 hover:shadow-[0_30px_70px_-45px_rgba(21,128,61,0.5)] sm:p-8",
+        "card relative overflow-hidden transition-[border-color,box-shadow] duration-500 hover:border-green/30 hover:shadow-[0_30px_70px_-45px_rgba(21,128,61,0.5)]",
+        padded && "p-6 sm:p-8",
         className,
       )}
     >
@@ -252,14 +254,16 @@ function Disciplines() {
       {aboutModes.map((m, i) => {
         const Icon = m.icon;
         return (
-          <Tile key={m.id} delay={i * 0.08} className="group flex flex-col">
+          <Tile key={m.id} delay={i * 0.08} padded={false} className="group flex flex-col">
+            <AboutDisciplineVisual mode={m.id} />
+            <div className="flex flex-1 flex-col p-6 sm:p-7">
             <div className="flex items-start justify-between">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-ink text-green transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105">
-                <Icon className="h-5 w-5" />
+              <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-green-dark">
+                <Icon className="h-4 w-4" /> {m.verb}
               </span>
               <span className="font-display text-sm font-semibold tabular-nums text-muted">0{i + 1}</span>
             </div>
-            <h3 className="mt-6 font-display text-3xl font-semibold tracking-[-0.03em] text-ink">{m.label}</h3>
+            <h3 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] text-ink">{m.label}</h3>
             <p className="mt-2 font-display text-lg font-medium leading-snug tracking-tight text-ink">{m.headline}</p>
             <p className="mt-2 text-[15px] leading-relaxed text-muted">{m.body}</p>
             <ul className="mt-auto flex flex-wrap gap-1.5 pt-6">
@@ -269,6 +273,7 @@ function Disciplines() {
                 </li>
               ))}
             </ul>
+            </div>
           </Tile>
         );
       })}
