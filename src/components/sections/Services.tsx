@@ -109,7 +109,7 @@ function ServiceCard({ service, index }: { service: typeof services[number]; ind
 
 export function Services() {
   return (
-    <section id="services" aria-label="Services" className="relative z-10 overflow-hidden bg-bg py-24 sm:py-32">
+    <section id="services" aria-label="Services" className="relative z-10 overflow-hidden py-24 sm:py-32">
       <div className="container-x">
         <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
           <div>

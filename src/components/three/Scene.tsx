@@ -27,6 +27,7 @@ const SECTION_POSES: Record<string, Pose> = {
   projects: { x: 2.55, y: 1.15, s: 0.42, amp: 0.3, spin: 3.6, o: 0 },
   skills: { x: -2.7, y: -1.25, s: 0.5, amp: 0.34, spin: 4.8, o: 0.5 },
   workflow: { x: 2.5, y: 1.0, s: 0.55, amp: 0.26, spin: 6, o: 0.6 },
+  services: { x: 3.0, y: 1.75, s: 0.5, amp: 0.3, spin: 6.6, o: 0.55 },
   contact: { x: 0, y: 0.15, s: 1.0, amp: 0.42, spin: 7.2, o: 0.95 },
   footer: { x: 2.6, y: 1.25, s: 0.35, amp: 0.3, spin: 8.4, o: 0.5 },
 };
