@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, BarChart3, Check, Code2, Download, Globe2, Home, Layers, MapPin, Palette, Plus, Rocket, Video, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, BarChart3, Code2, Download, Globe2, Home, Layers, MapPin, Palette, Plus, Rocket, Video, type LucideIcon } from "lucide-react";
 import { lazy, useMemo, useState, type ReactNode } from "react";
 import { careerPlaces, HOME } from "../../data/careerMap";
 import type { GlobeStop } from "../webgl/CareerGlobe";
 import { SafeGL } from "../webgl/SafeGL";
+import "./experience-details.css";
 
 const CareerGlobe = lazy(() => import("../webgl/CareerGlobe"));
 import { experienceRoles, type ExperienceAchievement, type ExperienceRole } from "../../data/experience";
@@ -84,76 +85,25 @@ function Details({ role }: { role: ExperienceRole }) {
       transition={{ duration: 0.55, ease: EASE }}
       className="overflow-hidden"
     >
-      <div className="pb-10 pt-2 lg:pl-[3.75rem]">
-        <div className="grid gap-8 2xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] 2xl:gap-10">
-          <div>
-            <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE, delay: 0.1 }} className="text-[17px] leading-relaxed text-ink-soft text-pretty">
-              {role.summary}
-            </motion.p>
-            <ul className="mt-5 space-y-2.5">
-              {role.responsibilities.map((r, i) => (
-                <motion.li
-                  key={r}
-                  initial={{ opacity: 0, x: -14 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.45, ease: EASE, delay: 0.18 + i * 0.06 }}
-                  className="flex gap-2.5 text-sm leading-relaxed text-muted"
-                >
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-green" strokeWidth={3} /> {r}
-                </motion.li>
-              ))}
-            </ul>
-            <div className="mt-6 flex flex-wrap gap-1.5">
-              {role.technologies.map((t, i) => (
-                <motion.span
-                  key={t}
-                  initial={{ opacity: 0, scale: 0.7 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ type: "spring", stiffness: 380, damping: 20, delay: 0.3 + i * 0.04 }}
-                  className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink-soft"
-                >
-                  {t}
-                </motion.span>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2.5">
-            {role.achievements.map((a, i) => {
-              const Icon = achievementIcons[a.icon] ?? Rocket;
-              return (
-                <motion.div
-                  key={a.title}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, ease: EASE, delay: 0.2 + i * 0.08 }}
-                  className="flex gap-3 rounded-2xl border border-line bg-surface p-4"
-                >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink text-green">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <span>
-                    <span className="block text-sm font-semibold text-ink">{a.title}</span>
-                    <span className="block text-[13px] leading-snug text-muted">{a.description}</span>
-                  </span>
-                </motion.div>
-              );
-            })}
-            {shots.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: EASE, delay: 0.45 }}
-                data-lenis-prevent
-                className="hide-scrollbar flex snap-x gap-2.5 overflow-x-auto pt-1"
-              >
-                {shots.map((p) => (
-                  <img key={p.src} src={p.src} alt={p.alt} loading="lazy" className="aspect-[16/10] w-[70%] shrink-0 snap-start rounded-xl border border-line object-cover object-top lg:w-[48%]" />
-                ))}
-              </motion.div>
-            )}
-          </div>
+      <div className="exp-detail-body">
+        <div className="exp-overview">
+          <span className="exp-label">Role overview</span>
+          <p>{role.summary}</p>
+          <div className="exp-focus">{role.focusAreas.map(area => <span key={area}>{area}</span>)}</div>
         </div>
+        <div className="exp-section-title"><h3>Selected contributions</h3><span>{String(role.achievements.length).padStart(2, "0")} highlights</span></div>
+        <div className="exp-highlights">
+          {role.achievements.map((a, i) => {
+            const Icon = achievementIcons[a.icon] ?? Rocket;
+            return <motion.article key={a.title} initial={{opacity: 0, y: 12}} animate={{opacity: 1, y: 0}} transition={{duration: .4, delay: .1 + i * .05, ease: EASE}} className="exp-highlight">
+              <div className="exp-highlight-top"><span className="exp-highlight-icon"><Icon size={17} strokeWidth={1.6} /></span><span>{String(i + 1).padStart(2, "0")}</span></div>
+              <h4>{a.title}</h4><p>{a.description}</p>
+            </motion.article>;
+          })}
+        </div>
+        <div className="exp-responsibilities"><h3>What I worked on</h3><ul>{role.responsibilities.map(r => <li key={r}><span aria-hidden="true" />{r}</li>)}</ul></div>
+        <div className="exp-toolkit"><h3>Tools & technologies</h3><div>{role.technologies.map(t => <span key={t}>{t}</span>)}</div></div>
+        {shots.length > 0 && <div className="exp-work"><div className="exp-section-title"><h3>A look at the work</h3><span>Scroll to explore ↗</span></div><div className="exp-work-gallery" data-lenis-prevent>{shots.map(p => <figure key={p.src}><img src={p.src} alt={p.alt} loading="lazy" /><figcaption>{p.alt}</figcaption></figure>)}</div></div>}
       </div>
     </motion.div>
   );
@@ -177,7 +127,7 @@ function Row({
 }) {
   const d = Math.min(index, 3) * 0.06;
   return (
-    <li className="relative">
+    <li className={cn("experience-entry relative", open && "experience-entry--open")}>
       {/* divider draws in */}
       <motion.span
         aria-hidden="true"
@@ -206,7 +156,7 @@ function Row({
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-            className="relative grid grid-cols-[minmax(0,1fr)_auto_40px] items-center gap-5 px-4 py-6"
+            className="relative grid grid-cols-[minmax(0,1fr)_40px] items-center gap-5 px-4 py-6"
           >
             <span className="flex min-w-0 items-center gap-4">
               <motion.span initial={{ scale: 0, rotate: -30 }} whileInView={{ scale: 1, rotate: 0 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 220, damping: 16, delay: d + 0.1 }}>
@@ -214,19 +164,17 @@ function Row({
               </motion.span>
               <span className="min-w-0">
                 <Mask delay={d + 0.05}>
-                  <span className="flex items-center gap-2.5">
-                    <span className="truncate font-display text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-ink">{shortCompany(role.company)}</span>
+                  <span className="flex flex-wrap items-center gap-2.5">
+                    <span className="font-display text-[1.45rem] font-semibold leading-tight tracking-[-0.03em] text-ink">{shortCompany(role.company)}</span>
                     {role.isCurrent && <CurrentDot />}
                   </span>
                 </Mask>
-                <Mask delay={d + 0.1} className="text-sm text-muted">
-                  {role.title} · {role.employmentType}
+                <Mask delay={d + 0.1} className="mt-1 text-[13px] text-muted">
+                  {role.title}
                 </Mask>
+                <span className="exp-row-meta">{shortPeriod(role.period)}<span aria-hidden="true">·</span>{role.employmentType}</span>
               </span>
             </span>
-            <Mask delay={d} className="text-right text-sm font-medium tabular-nums text-muted">
-              {shortPeriod(role.period)}
-            </Mask>
             <span
               className={cn(
                 "flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-500",
@@ -249,8 +197,8 @@ function Row({
               <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
                 {shortPeriod(role.period)} {role.isCurrent && <CurrentDot />}
               </span>
-              <span className="mt-0.5 block truncate font-display text-xl font-semibold tracking-[-0.02em] text-ink">{shortCompany(role.company)}</span>
-              <span className="block truncate text-[13px] text-ink-soft">{role.title}</span>
+              <span className="mt-0.5 block font-display text-xl font-semibold tracking-[-0.02em] text-ink">{shortCompany(role.company)}</span>
+              <span className="mt-1 block text-[13px] leading-snug text-ink-soft">{role.title}</span>
             </span>
             <span
               className={cn(
