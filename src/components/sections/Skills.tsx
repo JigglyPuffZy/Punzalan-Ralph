@@ -243,7 +243,7 @@ export function Skills() {
                 <h3 className="font-display text-2xl font-semibold tracking-tight text-ink">{group.title}</h3>
                 <p className="mt-1.5 text-sm text-muted">{groupDescriptions[group.id]}</p>
               </div>
-              <span className="rounded-full border border-line px-2.5 py-1 text-xs font-medium text-muted">
+              <span className="shrink-0 whitespace-nowrap rounded-full border border-line px-2.5 py-1 text-xs font-medium text-muted">
                 {group.skills.length} tools
               </span>
             </div>
