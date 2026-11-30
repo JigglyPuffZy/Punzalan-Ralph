@@ -271,6 +271,9 @@ export function Experience() {
           </Reveal>
         </div>
 
+        <div className="experience-globe-stage">
+          <GlobePanel active={active} className="experience-workspace-globe" />
+        </div>
         <div className="experience-workspace">
           <aside className="experience-sidebar">
             <div className="experience-selector">
@@ -287,7 +290,6 @@ export function Experience() {
                 ))}
               </ul>
             </div>
-            <GlobePanel active={active} className="experience-workspace-globe" />
           </aside>
           {selectedRole && <div id="experience-role-panel" role="region" aria-labelledby="experience-role-title" className="experience-role-panel">
             <div className="experience-role-header">
