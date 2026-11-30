@@ -124,7 +124,7 @@ function Portrait() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
       transition={{ duration: 0.8, ease: EASE }}
-      className="group relative aspect-[4/5] overflow-hidden rounded-[1.5rem] border border-line bg-green-pale lg:col-span-4 lg:row-span-2 lg:aspect-auto lg:min-h-[34rem]"
+      className="group relative mx-auto aspect-[4/5] w-full max-w-[18rem] overflow-hidden rounded-[1.5rem] border border-line bg-green-pale lg:col-span-3 lg:max-w-none lg:self-center"
     >
       {/* shutter bars */}
       {[0, 1, 2, 3].map((i) => (
@@ -152,15 +152,15 @@ function Portrait() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.7, ease: EASE, delay: 0.8 }}
-        className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-3 text-white"
+        className="absolute inset-x-4 bottom-4 flex flex-col items-start gap-2 text-[#f8fafc]"
       >
         <div>
-          <p className="font-display text-lg font-semibold tracking-tight sm:text-xl">R4lph Matthew Punzalan</p>
-          <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-white/75">
+          <p className="font-display text-base font-semibold tracking-tight">R4lph Matthew Punzalan</p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#f8fafc]/80">
             <MapPin className="h-3.5 w-3.5" /> Isabela, Philippines
           </p>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur-md">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#ffffff]/15 px-3 py-1 text-[10px] font-semibold backdrop-blur-md">
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-green" />
@@ -201,7 +201,7 @@ function Actions() {
 
 function Intro() {
   return (
-    <Tile className="lg:col-span-8" delay={0.05}>
+    <Tile className="lg:col-span-9" delay={0.05}>
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-green/15 blur-3xl" />
       <div className="relative flex h-full flex-col">
         <Label>Introduction</Label>
@@ -223,7 +223,7 @@ function Intro() {
 /* ------------------------------------------------------------------ */
 function Numbers() {
   return (
-    <Tile className="lg:col-span-8" delay={0.1}>
+    <Tile className="lg:col-span-12" delay={0.1}>
       <Label>By the numbers</Label>
       <div className="mt-5 grid grid-cols-3">
         {aboutStats.map((s, i) => (
@@ -368,7 +368,7 @@ export function About() {
             <Statement />
           </div>
 
-          <div className="mt-14 grid gap-4 sm:mt-20 lg:grid-cols-12">
+          <div className="mt-10 grid gap-4 sm:mt-12 lg:grid-cols-12">
             <Portrait />
             <Intro />
             <Numbers />
