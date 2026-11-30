@@ -191,7 +191,7 @@ function Row({
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="group relative block w-full overflow-hidden text-left"
+        className="group relative block w-full overflow-hidden rounded-2xl text-left"
       >
         {/* fill rises on hover / when open */}
         <span
@@ -206,7 +206,7 @@ function Row({
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-            className="relative grid grid-cols-[minmax(0,1fr)_auto_40px] items-center gap-5 py-6 pr-4 transition-transform duration-500 group-hover:translate-x-3"
+            className="relative grid grid-cols-[minmax(0,1fr)_auto_40px] items-center gap-5 px-4 py-6"
           >
             <span className="flex min-w-0 items-center gap-4">
               <motion.span initial={{ scale: 0, rotate: -30 }} whileInView={{ scale: 1, rotate: 0 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 220, damping: 16, delay: d + 0.1 }}>
@@ -242,7 +242,7 @@ function Row({
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "0px 0px -8% 0px" }}
             transition={{ type: "spring", stiffness: 140, damping: 20, delay: d }}
-            className="relative flex items-center gap-3.5 py-5"
+            className="relative flex items-center gap-3.5 px-4 py-5"
           >
             <Logo role={role} size="h-12 w-12" />
             <span className="min-w-0 flex-1">
