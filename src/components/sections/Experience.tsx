@@ -27,16 +27,10 @@ const shortPeriod = (period: string) =>
   period.replace(/([A-Z][a-z]+)/g, (m) => (MONTHS.includes(m.slice(0, 3).toLowerCase()) ? m.slice(0, 3) : m));
 const shortCompany = (c: string) => c.replace("Department of Science and Technology", "DOST").replace(" / Client Projects", "");
 
-function careerMonths() {
-  const stamps = experienceRoles.flatMap((r) =>
-    [...r.period.matchAll(/([A-Za-z]+)\s+(\d{4})/g)].map(([, m, y]) => Number(y) * 12 + MONTHS.indexOf(m.slice(0, 3).toLowerCase())),
-  );
-  return Math.max(...stamps) - Math.min(...stamps) + 1;
-}
 const STATS = [
   { value: String(experienceRoles.length), label: "Roles" },
-  { value: `${Math.floor(careerMonths() / 12)}+`, label: "Years" },
-  { value: String(new Set(experienceRoles.flatMap((r) => r.technologies)).size), label: "Tools" },
+  { value: "3+", label: "Years" },
+  { value: `${new Set(experienceRoles.flatMap((r) => r.technologies)).size}+`, label: "Tools" },
 ];
 
 const workShots = (id: string) => (careerPlaces[id]?.photos ?? []).filter((p) => p.kind === "work");
