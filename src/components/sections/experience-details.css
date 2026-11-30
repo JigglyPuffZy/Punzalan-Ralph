@@ -1,4 +1,23 @@
 /* Scoped to the expandable role cards; the globe and section layout stay intact. */
+.career-snapshot { width: 100%; max-width: 440px; padding: 19px 22px 0; border: 1px solid var(--color-line); border-radius: 22px; background: linear-gradient(130deg,color-mix(in srgb,var(--color-green-pale) 55%,var(--color-surface)),var(--color-surface) 65%); overflow: hidden; }
+.career-snapshot-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--color-muted); }
+.career-snapshot-heading>span:first-child { display: inline-flex; align-items: center; gap: 8px; font-size: 9px; text-transform: uppercase; font-weight: 600; letter-spacing: .15em; }
+.career-snapshot-heading svg, .career-snapshot-mark { color: var(--color-green-dark); }
+.career-snapshot-mark { font-size: 17px; line-height: 1; }
+.career-snapshot-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-block: 23px 22px; }
+.career-snapshot-stats>div { display: flex; flex-direction: column-reverse; justify-content: end; min-width: 0; }
+.career-snapshot-stats>div+div { border-left: 1px solid var(--color-line); padding-left: 19px; }
+.career-snapshot-stats dd { display: flex; align-items: baseline; font-family: var(--font-display); font-size: 38px; font-weight: 600; line-height: 1; letter-spacing: -.05em; color: var(--color-ink); }
+.career-snapshot-suffix { margin-left: 2px; font-size: 24px; color: var(--color-green-dark); }
+.career-snapshot-stats dt { margin-top: 9px; font-size: 10px; line-height: 1.4; color: var(--color-muted); }
+.career-snapshot-resume { display: flex; align-items: center; gap: 11px; padding-block: 15px; border-top: 1px solid var(--color-line); }
+.career-snapshot-download { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; border: 1px solid var(--color-line); border-radius: 10px; color: var(--color-ink-soft); background: var(--color-bg); }
+.career-snapshot-resume strong { display: block; font-size: 12px; font-weight: 600; color: var(--color-ink); }
+.career-snapshot-resume small { display: block; margin-top: 3px; font-size: 9px; color: var(--color-muted); }
+.career-snapshot-arrow { display: grid; place-items: center; flex-shrink: 0; margin-left: auto; width: 32px; height: 32px; border-radius: 50%; background: var(--color-green-pale); color: var(--color-green-dark); transition: transform .25s; }
+.career-snapshot-resume:hover .career-snapshot-arrow { transform: translate(2px,-2px); }
+@media (max-width: 380px) { .career-snapshot { padding-inline: 16px; }.career-snapshot-stats>div+div { padding-left: 12px; }.career-snapshot-stats dt { font-size: 9px; } }
+@media (prefers-reduced-motion: reduce) { .career-snapshot-arrow { transition: none; } }
 .experience-entry { margin-bottom: 10px; border: 1px solid transparent; border-radius: 20px; }
 .experience-entry--open { border-color: var(--color-line); background: var(--color-surface); box-shadow: 0 16px 50px -40px #15803d60; }
 .experience-entry--open>span { visibility: hidden; }

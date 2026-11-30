@@ -328,32 +328,25 @@ export function Experience() {
               <p className="text-lg leading-relaxed text-muted">Offices in Tuguegarao, Santo Tomas, and Makati, with remote clients in Melbourne and Trinidad and Tobago.</p>
             </Reveal>
           </div>
-          <Reveal delay={0.2} className="flex flex-wrap items-end gap-8">
-            <div className="flex items-stretch">
-              {STATS.map((s, i) => {
+          <Reveal delay={0.2} className="career-snapshot">
+            <div className="career-snapshot-heading"><span><BarChart3 size={13} strokeWidth={1.6} /> Career at a glance</span><span className="career-snapshot-mark" aria-hidden="true">↗</span></div>
+            <dl className="career-snapshot-stats">
+              {STATS.map((s) => {
                 const match = s.value.match(/^(\d+)(.*)$/);
                 const digits = match?.[1] ?? s.value;
                 const suffix = match?.[2] ?? "";
                 return (
-                  <div key={s.label} className={cn("min-w-[4.25rem]", i > 0 && "ml-5 border-l border-line pl-5 sm:ml-7 sm:pl-7")}>
-                    <span className="flex items-baseline font-display text-[clamp(2.6rem,4vw,3.25rem)] font-semibold leading-none tracking-[-0.04em] text-ink">
-                      <Counter value={digits} />
-                      {suffix && <span className="ml-0.5 text-[0.62em] font-semibold text-green">{suffix}</span>}
-                    </span>
-                    <span className="mt-2 block text-[11px] font-medium uppercase tracking-[0.18em] text-muted">{s.label}</span>
+                  <div key={s.label}>
+                    <dt>{s.label === "Roles" ? "Roles held" : s.label === "Years" ? "Years of experience" : "Tools in practice"}</dt>
+                    <dd><Counter value={digits} />{suffix && <span className="career-snapshot-suffix">{suffix}</span>}</dd>
                   </div>
                 );
               })}
-            </div>
-            <a
-              href={resumePdfUrl}
-              download={resumeDownloadName}
-              className="group inline-flex items-center gap-2 rounded-full bg-ink py-2 pl-5 pr-2 text-sm font-semibold text-bg"
-            >
-              <Download className="h-4 w-4" /> Résumé
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green text-ink transition-transform duration-300 group-hover:rotate-45">
-                <ArrowUpRight className="h-4 w-4" />
-              </span>
+            </dl>
+            <a href={resumePdfUrl} download={resumeDownloadName} className="career-snapshot-resume">
+              <span className="career-snapshot-download"><Download size={16} strokeWidth={1.6} /></span>
+              <span><strong>Explore my résumé</strong><small>Experience, skills & education · PDF</small></span>
+              <span className="career-snapshot-arrow"><ArrowUpRight size={17} /></span>
             </a>
           </Reveal>
         </div>
