@@ -48,30 +48,29 @@ export const experienceRoles: ExperienceRole[] = [
     location: "Tuguegarao City, Cagayan",
     duration: "4 months",
     summary:
-      "Web developer and video editor supporting DOST Region II with dashboard development, data visualization, and multimedia content for public science programs.",
-    isCurrent: true,
+      "I built tools that helped DOST Region II teams track programs, organize records, and share their work through video.",
     focusAreas: ["Dashboards", "Data Viz", "Video Production"],
     technologies: ["React", "JavaScript", "HTML", "CSS", "Adobe Premiere Pro", "DaVinci Resolve"],
     responsibilities: [
-      "Gathered requirements directly with DOST staff, then tested, debugged and deployed each system.",
-      "Built and maintained web dashboards and data visualizations for regional science program reporting.",
-      "Produced and edited promotional and event videos for DOST programs and community initiatives.",
+      "Worked directly with staff to understand their needs and take each system from brief to deployment.",
+      "Turned program data into clear dashboards and reports for regional teams.",
+      "Edited promotional and event videos to highlight science programs and community initiatives.",
     ],
     achievements: [
       {
         title: "CEST Dashboard & STARBOOKS Tracker",
         description:
-          "One integrated platform for monitoring CEST (Community Empowerment through Science and Technology) projects and tracking STARBOOKS, with interactive dashboards, data visualizations and reports for stakeholders.",
+          "Brought CEST project monitoring and STARBOOKS tracking into one platform, with dashboards and reports for program teams.",
         icon: "chart",
       },
       {
-        title: "Customer Satisfaction Feedback System",
-        description: "Web system for tracking and evaluating customer satisfaction feedback on DOST services.",
+        title: "Customer Feedback System",
+        description: "Helped staff collect, review, and evaluate feedback on DOST services.",
         icon: "layers",
       },
       {
         title: "OSG Data Management System",
-        description: "Data management system for DOST's lawsuit and legal case records, easy for staff to find and access.",
+        description: "Organized legal case records so staff could find and access the information they needed.",
         icon: "code",
       },
       {

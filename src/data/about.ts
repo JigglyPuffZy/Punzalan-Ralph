@@ -14,10 +14,10 @@ export const aboutModes: {
   {
     id: "build",
     label: "Build",
-    verb: "ship",
+    verb: "develop",
     icon: Code2,
-    headline: "Production-ready interfaces, not just mockups.",
-    body: "I build complete web applications with React, TypeScript, Node.js and Supabase, connecting accessible interfaces with APIs, authentication and databases through deployment.",
+    headline: "Web applications built around your needs.",
+    body: "I turn designs into working web applications, connecting the interface, user accounts, and data behind each feature. My work spans React and TypeScript through backend development and deployment.",
     tags: ["React", "TypeScript", "Node.js", "REST APIs", "Supabase"],
   },
   {
@@ -25,34 +25,34 @@ export const aboutModes: {
     label: "Design",
     verb: "craft",
     icon: Palette,
-    headline: "Layouts that feel obvious the first time you use them.",
-    body: "From wireframes to polished UI, I focus on hierarchy, spacing, and flows that make products easy to understand without a manual.",
+    headline: "Design that helps people find their way.",
+    body: "I use Figma to explore ideas, map user journeys, and design clear, consistent interfaces. Each decision starts with what people need to do and how to make that easier.",
     tags: ["Figma", "UI/UX", "Design systems", "Prototyping"],
   },
   {
     id: "edit",
     label: "Edit",
-    verb: "tell",
+    verb: "create",
     icon: Clapperboard,
-    headline: "Stories cut with rhythm, clarity, and intent.",
-    body: "Video editing and motion work that supports the message, with pacing, transitions, and visuals that keep people watching until the end.",
+    headline: "Video that gives your story a clear voice.",
+    body: "I bring footage together through considered pacing, sound, and motion graphics. Whether it’s a product video or a social campaign, I keep the message at the heart of the edit.",
     tags: ["Premiere Pro", "DaVinci Resolve", "CapCut", "Motion"],
   },
 ];
 
 export const aboutStats = [
   { value: "3+", label: "Years of experience" },
-  { value: "20+", label: "Projects shipped" },
-  { value: "10+", label: "Happy clients" },
+  { value: "20+", label: "Projects delivered" },
+  { value: "10+", label: "Clients supported" },
 ];
 
 export const aboutSummary =
-  "Full-stack developer and UI/UX designer with 3 years of experience building responsive web and mobile applications with React, Next.js, TypeScript and Tailwind CSS. I design in Figma and build in production code, from government data systems at DOST to client platforms like Brioray, where the redesign improved user onboarding by 30% and usability by 45%. I also build full-stack features with Node.js, Supabase and Firebase, and produce video content for product and marketing teams.";
+  "Over the past three years, I’ve worked on government data systems, client platforms, and web and mobile applications. At DOST, I built tools to help staff manage and understand program data. For Brioray, I designed and developed a platform redesign that improved onboarding by 30% and usability by 45%. Across these projects, I bring the same care to the interface, the code, and the way we work together.";
 
 export const aboutImpact = [
   { value: "30%", label: "Better onboarding on Brioray" },
   { value: "45%", label: "Higher usability on Brioray" },
-  { value: "60%", label: "Audience reach in two months" },
+  { value: "60%", label: "Increase in reach over two months" },
   { value: "40%", label: "More community engagement" },
 ];
 
@@ -68,7 +68,7 @@ export const aboutAwards: { title: string; detail: string; year: string }[] = [
   { title: "Research Presenter", detail: "LaborLinkz, national research conference in Boracay", year: "2023" },
 ];
 
-export const aboutPrinciples = ["Problem solving", "Continuous learning", "Ship with care"];
+export const aboutPrinciples = ["Problem solving", "Continuous learning", "Attention to detail"];
 
 export const aboutQuote = "Every problem has a solution. Keep learning, keep building.";
 

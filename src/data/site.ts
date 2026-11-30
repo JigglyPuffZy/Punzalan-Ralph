@@ -90,9 +90,9 @@ export const videoWorkflow = [
 ];
 
 export const contactQuotes = [
-  "Great products start with a clear idea and a conversation worth having.",
-  "Design with purpose. Build with care. Ship with confidence.",
-  "If you have a vision, let's shape it into something people enjoy using.",
+  "Tell me what you’re working on and what you’d like to achieve.",
+  "I’ll help you find a practical way to bring your idea to life.",
+  "Have an idea or a question? I’d be glad to hear from you.",
 ];
 
 export const navLinks = [
@@ -118,28 +118,28 @@ export const sectionHeaders = {
     eyebrow: "Experience",
     titleLead: "Career",
     titleAccent: "Journey",
-    subtitle: "Government, startups and remote clients: the roles that shaped how I design and build.",
+    subtitle: "The teams, projects, and people who have shaped the way I work.",
   },
   projects: {
     eyebrow: "Projects",
     titleLead: "Selected Work Across",
     titleAccent: "Digital & Video",
     subtitle:
-      "Case studies and project highlights from web, mobile, UI/UX, CMS, and video work.",
+      "A selection of websites, apps, interface designs, and videos I’ve worked on.",
   },
   skills: {
     eyebrow: "Skills",
     titleLead: "Tools &",
     titleAccent: "Technologies",
     subtitle:
-      "From design systems to production code, a stack built for shipping polished digital experiences.",
+      "The tools I use to design, develop, and bring each project together.",
   },
   workflow: {
     eyebrow: "Workflow",
     titleLead: "From Idea to",
     titleAccent: "Launch",
     subtitle:
-      "How I move from concept to shipped product, and from raw footage to final cut.",
+      "A clear process for turning your brief into a finished product or video.",
   },
   contact: {
     eyebrow: "Contact",
@@ -173,11 +173,11 @@ export const heroSocialLinks = [
 export const heroCopy = {
   tagline: "Full-Stack Developer · UI/UX Designer · Video Editor",
   headline: {
-    line1: "Building Digital Products That",
-    line2: "Look Refined and Work Seamlessly",
+    line1: "Thoughtful Design. Reliable Development.",
+    line2: "Ideas Brought to Life.",
   },
   description:
-    "I build complete web applications from interface design to backend APIs, databases and deployment, and produce professional video content for clients who value clarity, quality, and reliable delivery.",
+    "I help businesses turn ideas into websites, apps, and videos that connect with their audience. From the first sketch to launch, I bring design and development together.",
 };
 
 /** Profile photo for About section */

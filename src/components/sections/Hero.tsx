@@ -58,17 +58,17 @@ export function Hero() {
             stagger={0.05}
             className="hero-title font-display font-semibold leading-[1.02] tracking-[-0.045em] text-ink text-balance"
             segments={[
-              { text: "Building digital products that" },
-              { text: "look refined", className: "text-gradient" },
-              { text: "and work seamlessly." },
+              { text: "Thoughtful design." },
+              { text: "Reliable development.", className: "text-gradient" },
+              { text: "Ideas brought to life." },
             ]}
           />
 
           <motion.p {...fadeUp(0.6, ready)} className="hero-description max-w-2xl leading-relaxed text-muted text-pretty">
             I&apos;m Ralph, a <span className="font-medium text-ink">full-stack developer</span>,{" "}
             <span className="font-medium text-ink">UI/UX designer</span> and{" "}
-            <span className="font-medium text-ink">video editor</span>. I build complete web apps, from intuitive
-            interfaces to APIs, databases and deployment.
+            <span className="font-medium text-ink">video editor</span>. I help businesses turn ideas into websites,
+            apps, and videos that connect with their audience. From the first sketch to launch, I bring design and development together.
           </motion.p>
 
           <motion.div {...fadeUp(0.75, ready)} className="hero-actions flex flex-wrap items-center gap-3">

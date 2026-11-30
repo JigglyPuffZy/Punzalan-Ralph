@@ -23,16 +23,16 @@ const STATEMENT: Token[] = [
   { w: "designer" },
   { w: "and" },
   { w: "editor" },
-  { w: "turning" },
-  { w: "ideas" },
-  { w: "into" },
-  { w: "products" },
-  { w: "that" },
-  { w: "look", accent: true },
-  { w: "sharp", accent: true },
+  { w: "who" },
+  { w: "cares" },
+  { w: "about" },
+  { w: "the" },
+  { w: "details" },
   { w: "and" },
-  { w: "just", accent: true },
-  { w: "work.", accent: true },
+  { w: "the" },
+  { w: "people", accent: true },
+  { w: "behind", accent: true },
+  { w: "them.", accent: true },
 ];
 
 function Word({ children, progress, range, accent }: { children: ReactNode; progress: MotionValue<number>; range: [number, number]; accent?: boolean }) {
@@ -65,7 +65,7 @@ function Statement() {
   return (
     <p
       ref={ref}
-      aria-label="Hi, I'm Ralph, a developer, designer and editor turning ideas into products that look sharp and just work."
+      aria-label="Hi, I'm Ralph, a developer, designer and editor who cares about the details and the people behind them."
       className="max-w-5xl font-display text-[clamp(2rem,5.2vw,4.6rem)] font-semibold leading-[1.06] tracking-[-0.045em] text-ink"
     >
       <span aria-hidden="true" className="flex flex-wrap gap-x-[0.24em] gap-y-[0.05em]">
@@ -206,8 +206,8 @@ function Intro() {
       <div className="relative flex h-full flex-col">
         <Label>Introduction</Label>
         <p className="mt-4 max-w-2xl font-display text-[clamp(1.4rem,2.4vw,2rem)] font-medium leading-snug tracking-[-0.025em] text-ink text-pretty">
-          Based in Isabela, Philippines. I write React and TypeScript, design in Figma, and cut video in Premiere and DaVinci, so one
-          person can take a product from first sketch to launch, and tell its story after.
+          I’m based in Isabela, Philippines, where I help teams bring their ideas to life through web development,
+          UI/UX design, and video. I enjoy understanding what people need and making something that serves them well.
         </p>
         <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted text-pretty">{aboutSummary}</p>
         <div className="mt-8">

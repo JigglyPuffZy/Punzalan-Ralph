@@ -373,7 +373,7 @@ export function Projects() {
     <section id="projects" className="relative z-10 py-28 sm:py-36">
       <div className="container-x">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <SectionHeader eyebrow={h.eyebrow} lead="Selected" accent="work." subtitle="Choose a category, then open any project to see the details." />
+          <SectionHeader eyebrow={h.eyebrow} lead="Selected" accent="work." subtitle="Explore the websites, apps, designs, and videos I’ve helped bring to life." />
           <FilterChips value={filter} onChange={setFilter} counts={counts} />
         </div>
 

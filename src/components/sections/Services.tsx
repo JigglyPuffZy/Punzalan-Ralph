@@ -6,26 +6,26 @@ import "./services.css";
 
 const services = [
   {
-    id: "build", label: "01 / Development", title: "Built for the real world.",
-    description: "From the first click to the database behind it. Complete web apps that feel effortless to use and are built to grow.",
+    id: "build", label: "01 / Development", title: "Web apps that support your business.",
+    description: "I build web applications around the way your team and customers work, with clear interfaces, connected data, and room to grow.",
     tags: ["Full-stack applications", "APIs & authentication", "Dashboards"],
     tools: "React / Next.js / Node.js / Supabase", action: "Let's build your app",
   },
   {
     id: "design", label: "02 / UI & UX", title: "Clarity in every click.",
-    description: "Turn complex ideas into intuitive experiences. Thoughtful flows, expressive interfaces, and a design system that holds it all together.",
+    description: "I help make complex products easier to use, from early wireframes to detailed designs your development team can work with.",
     tags: ["Web & mobile design", "Prototypes", "Design systems"],
     tools: "Figma / User flows / Interactive prototypes", action: "Let's shape your idea",
   },
   {
-    id: "cms", label: "03 / Websites & CMS", title: "Your brand. A better home.",
-    description: "A distinctive website with room for your story. Easy to navigate, responsive on every screen, and simple for your team to update.",
+    id: "cms", label: "03 / Websites & CMS", title: "A website that feels like your brand.",
+    description: "I create responsive business websites that introduce your brand clearly, help visitors find what they need, and make content updates manageable for your team.",
     tags: ["Business websites", "Landing pages", "Content management"],
     tools: "WordPress / Elementor / Divi", action: "Let's create your website",
   },
   {
-    id: "video", label: "04 / Video & motion", title: "Make them stop scrolling.",
-    description: "Give your story rhythm, character, and a reason to keep watching. Polished edits for product launches, brands, and social feeds.",
+    id: "video", label: "04 / Video & motion", title: "Tell your story with purpose.",
+    description: "I edit brand, product, and social videos with a focus on your message, combining thoughtful pacing, sound, and motion to connect with your audience.",
     tags: ["Brand & product videos", "Reels", "Motion graphics"],
     tools: "Premiere Pro / DaVinci Resolve / CapCut", action: "Let's tell your story",
   },
@@ -92,7 +92,7 @@ export function Services() {
             <Reveal y={12}><Eyebrow>What we can create</Eyebrow></Reveal>
             <SplitText as="h2" className={`mt-5 ${TITLE_CLASS}`} segments={[{ text: "Good ideas." }, { text: "Made real.", className: ACCENT_CLASS }]} />
           </div>
-          <Reveal className="max-w-sm" delay={0.1}><p className="text-lg leading-relaxed text-muted">Design, development, and a little motion. Everything your next chapter needs, from one creative partner.</p></Reveal>
+          <Reveal className="max-w-sm" delay={0.1}><p className="text-lg leading-relaxed text-muted">Whether you need a website, an app, or a video, I’ll help you shape the idea and bring it to life with care.</p></Reveal>
         </div>
 
         <div className="mt-12 grid gap-5 md:grid-cols-2 sm:mt-16 sm:gap-6">
@@ -117,7 +117,7 @@ export function Services() {
 
         <Reveal className="mt-6" y={16}>
           <div className="flex flex-col justify-between gap-6 rounded-[1.75rem] border border-line bg-green-pale px-6 py-7 sm:px-8 lg:flex-row lg:items-center">
-            <div className="flex items-center gap-4"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-green-dark/20 text-green-dark"><ShieldCheck size={22} /></span><div><p className="font-display text-xl font-semibold tracking-tight text-ink">One partner, from idea to launch.</p><p className="mt-1 text-sm text-muted">Clear updates. Thoughtful details. A handover you can build on.</p></div></div>
+            <div className="flex items-center gap-4"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-green-dark/20 text-green-dark"><ShieldCheck size={22} /></span><div><p className="font-display text-xl font-semibold tracking-tight text-ink">One partner, from idea to launch.</p><p className="mt-1 text-sm text-muted">Clear communication, careful work, and a practical handover for your team.</p></div></div>
             <button type="button" onClick={() => scrollToTarget("#contact")} className="inline-flex shrink-0 items-center justify-center gap-4 self-start rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-bg lg:self-auto">Tell me what you have in mind <ArrowRight size={16} /></button>
           </div>
         </Reveal>

@@ -15,11 +15,11 @@ import { cn } from "../../lib/utils";
 import { EASE, SectionHeader } from "../fx/Motion";
 
 const groupDescriptions: Record<string, string> = {
-  design: "Design systems, interfaces, and creative tooling.",
-  frontend: "Interfaces and experiences shipped to production.",
-  backend: "APIs, databases, and deployment workflows.",
-  platforms: "CMS platforms and no-code / low-code builds.",
-  video: "Editing, motion, and post-production tools.",
+  design: "For exploring ideas and designing clear interfaces.",
+  frontend: "For building responsive web and mobile interfaces.",
+  backend: "For connecting data, services, and application features.",
+  platforms: "For building websites your team can manage.",
+  video: "For shaping footage, sound, and motion into a story.",
 };
 
 const allSkills = Array.from(new Set(skillGroups.flatMap((g) => g.skills)));
