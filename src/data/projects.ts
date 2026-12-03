@@ -1,4 +1,4 @@
-export type ProjectCategory = "web" | "mobile" | "uiux" | "cms" | "video";
+export type ProjectCategory = "web" | "mobile" | "desktop" | "uiux" | "cms" | "video";
 
 export interface Project {
   id: string;
@@ -16,6 +16,7 @@ export interface Project {
 export const projectCategories: { id: ProjectCategory; label: string }[] = [
   { id: "web", label: "Web" },
   { id: "mobile", label: "Mobile" },
+  { id: "desktop", label: "Desktop" },
   { id: "uiux", label: "UI/UX" },
   { id: "cms", label: "CMS" },
   { id: "video", label: "Video" },
@@ -25,6 +26,7 @@ export const projects: Project[] = [
   {
     id: "sf10-record-management",
     title: "SF10 Record Management",
+    url: "https://sf10-class-record-system.vercel.app/login",
     category: "web",
     description:
       "A school records and grade portal for Regional Science High School for Region II, with separate admin, teacher, and student access for managing SF10 records, maintaining class records, and viewing student grades.",
@@ -35,6 +37,7 @@ export const projects: Project[] = [
   {
     id: "psto-cagayan",
     title: "PSTO Cagayan",
+    url: "https://psto-cagayan.vercel.app/",
     category: "web",
     description:
       "A platform that helps PSTO Cagayan staff manage supported firms and monitor project assistance. It brings a searchable firm registry, proposal uploads, summary dashboards, and an interactive location map into one workspace, with separate access for administrators and superadministrators.",
@@ -45,9 +48,9 @@ export const projects: Project[] = [
   {
     id: "personal-design-studio",
     title: "Personal Design Studio",
-    category: "web",
+    category: "desktop",
     description:
-      "A private, offline design and photo-editing studio for posters, social posts, and flyers. Start with 31 ready-made templates, refine layouts with rulers and smart guides, remove backgrounds on your device, and export designs as PNG, JPG, PDF, or SVG.",
+      "A private, offline desktop app for designing posters, social posts, and flyers and editing photos. Start with 31 ready-made templates, refine layouts with rulers and smart guides, remove backgrounds on your device, and export designs as PNG, JPG, PDF, or SVG.",
     featured: true,
     accent: "#15803D",
     accentSecondary: "#F0FDF4",
