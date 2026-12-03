@@ -341,7 +341,9 @@ function PrinciplesBand() {
               >
                 {p}
               </span>
-              <span className="text-[clamp(1.5rem,4vw,3rem)] text-green">✦</span>
+              <span className="flex h-[clamp(2rem,5vw,4rem)] w-[clamp(2rem,5vw,4rem)] shrink-0 items-center justify-center rounded-full border border-green/40 text-green">
+                <ArrowUpRight className="h-1/2 w-1/2" strokeWidth={1.5} />
+              </span>
             </span>
           ))}
         </motion.div>

@@ -306,7 +306,7 @@ function GlobePanel({ active, className }: { active: string | null; className?: 
  */
 export function Experience() {
   const desktop = useIsDesktop();
-  const [open, setOpen] = useState<string | null>(experienceRoles[0]?.id ?? null);
+  const [open, setOpen] = useState<string | null>(null);
   const active = open;
 
   return (
