@@ -8,7 +8,6 @@ import osgDost from "../assets/OSG DOST.png";
 import doctorSanti from "../assets/doctor santi web.png";
 import hirayaThumbnail from "../assets/hiraya thumbnail.png";
 import initifyThumbnail from "../assets/initify thumbnail.png";
-import keaBabiesVideo from "../assets/SampleTas-KeaBabies.mp4";
 import laborlinkzMobile from "../assets/LaborLinkz.png";
 import laborlinkzUi from "../assets/LaborLinkz Figma.png";
 import marianPottery from "../assets/Marian's.png";
@@ -64,9 +63,7 @@ export const projectImages: Record<string, string> = {
 };
 
 /** Video previews keyed by project id (large files kept local only) */
-export const projectVideos: Record<string, string> = {
-  "kea-babies": keaBabiesVideo,
-};
+export const projectVideos: Record<string, string> = {};
 
 export function getProjectImage(projectId: string) {
   return projectImages[projectId];

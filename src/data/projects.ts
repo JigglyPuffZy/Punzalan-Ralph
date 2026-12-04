@@ -1,4 +1,4 @@
-export type ProjectCategory = "web" | "mobile" | "desktop" | "uiux" | "cms" | "video";
+export type ProjectCategory = "web" | "mobile" | "desktop" | "uiux" | "cms";
 
 export interface Project {
   id: string;
@@ -19,7 +19,6 @@ export const projectCategories: { id: ProjectCategory; label: string }[] = [
   { id: "desktop", label: "Desktop" },
   { id: "uiux", label: "UI/UX" },
   { id: "cms", label: "CMS" },
-  { id: "video", label: "Video" },
 ];
 
 export const projects: Project[] = [
@@ -356,45 +355,5 @@ export const projects: Project[] = [
     url: "https://www.figma.com/design/FhdXWVWA6blrVGY4r6k4AC/Planto?node-id=0-1&p=f&t=ZXxaDVWDVcUh0o4A-0",
     accent: "#22C55E",
     accentSecondary: "#ECFDF5",
-  },
-  {
-    id: "kea-babies",
-    title: "Kea Babies Product Video",
-    category: "video",
-    description: "Product showcase video with motion graphics and brand storytelling.",
-    accent: "#111827",
-    accentSecondary: "#22C55E",
-  },
-  {
-    id: "selling-course",
-    title: "Selling Course – YouTube Long Form",
-    category: "video",
-    description: "Long-form educational content with dynamic editing and pacing.",
-    accent: "#16A34A",
-    accentSecondary: "#111827",
-  },
-  {
-    id: "disorder-doc",
-    title: "They Told Me I Had a Disorder",
-    category: "video",
-    description: "Documentary-style narrative with emotional visual storytelling.",
-    accent: "#059669",
-    accentSecondary: "#111827",
-  },
-  {
-    id: "webhouse-trial",
-    title: "Webhouse Trial",
-    category: "video",
-    description: "Promotional video for web services with clean motion design.",
-    accent: "#22C55E",
-    accentSecondary: "#111827",
-  },
-  {
-    id: "lashonhara",
-    title: "Lashonhara Promo",
-    category: "video",
-    description: "A brand promotional video brought together with color grading, sound design, and careful editing.",
-    accent: "#4ADE80",
-    accentSecondary: "#111827",
   },
 ];
