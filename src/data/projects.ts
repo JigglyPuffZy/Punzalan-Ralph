@@ -178,17 +178,7 @@ export const projects: Project[] = [
     accent: "#F97316",
     accentSecondary: "#0F172A",
   },
-  {
-    id: "calora",
-    title: "Calora",
-    role: "Mobile Developer",
-    period: "May 2026",
-    category: "mobile",
-    description:
-      "Mobile calorie-tracking app for logging meals, monitoring daily nutrition and setting health goals. Built with React Native (Expo) and Supabase.",
-    accent: "#F97316",
-    accentSecondary: "#FFF7ED",
-  },
+
   {
     id: "marian-pottery",
     title: "Marian's Pottery",
