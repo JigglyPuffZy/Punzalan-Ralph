@@ -8,6 +8,7 @@ import { sectionHeaders } from "../../data/site";
 import { stopScroll } from "../../lib/scroll";
 import { cn } from "../../lib/utils";
 import { EASE, Reveal, SectionHeader, TiltCard } from "../fx/Motion";
+import { StudioPreview } from "./StudioPreview";
 
 const categoryLabel = Object.fromEntries(projectCategories.map((c) => [c.id, c.label])) as Record<ProjectCategory, string>;
 
@@ -76,6 +77,10 @@ function Media({ project, large = false, playing = false, live = true }: { proje
     if (playing) void el.play().catch(() => undefined);
     else el.pause();
   }, [playing]);
+
+  if (project.id === "personal-design-studio" && image) {
+    return <StudioPreview image={image} active={live} />;
+  }
 
   if (video) {
     return (
