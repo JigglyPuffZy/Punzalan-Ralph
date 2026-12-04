@@ -1,4 +1,4 @@
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -14,8 +14,58 @@ const categoryLabel = Object.fromEntries(projectCategories.map((c) => [c.id, c.l
 /** Projects shown before the visitor chooses to expand the list. */
 const INITIAL_COUNT = 6;
 
+/** A decorative, scaled desktop viewport. Unmount offscreen sites to stop their animations. */
+function LiveSitePreview({ url, title, large }: { url: string; title: string; large: boolean }) {
+  const container = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [visible, setVisible] = useState(false);
+  const [pageVisible, setPageVisible] = useState(!document.hidden);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const element = container.current;
+    if (!element) return;
+    const size = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    const visibility = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: "100px" });
+    size.observe(element);
+    visibility.observe(element);
+    const onVisibility = () => setPageVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      size.disconnect();
+      visibility.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  return (
+    <div ref={container} aria-hidden="true" className={cn("pointer-events-none absolute overflow-hidden rounded-lg", large ? "inset-4 sm:inset-6" : "inset-3 sm:inset-4")}>
+      {visible && pageVisible && width > 0 && !reduceMotion && <LiveFrame url={url} title={title} width={width} />}
+    </div>
+  );
+}
+
+function LiveFrame({ url, title, width }: { url: string; title: string; width: number }) {
+  const [loaded, setLoaded] = useState(false);
+  return <>
+    <iframe
+      src={url}
+      title={`${title} live landing page preview`}
+      tabIndex={-1}
+      loading="lazy"
+      sandbox="allow-scripts allow-same-origin"
+      referrerPolicy="no-referrer"
+      onLoad={() => setLoaded(true)}
+      onError={() => setLoaded(false)}
+      className={cn("absolute left-0 top-0 origin-top-left border-0 bg-white transition-opacity duration-500 motion-reduce:transition-none", loaded ? "opacity-100" : "opacity-0")}
+      style={{ width: 1440, height: 900, transform: `scale(${width / 1440})` }}
+    />
+    {loaded && <span className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full border border-[#ffffff]/20 bg-[#081c13]/90 px-2 py-1 text-[9px] font-semibold tracking-wide text-[#ecfdf5] shadow-sm"><span className="h-1 w-1 rounded-full bg-[#4ade80]" />Live preview</span>}
+  </>;
+}
+
 /* ------------------------------------------------------------------ */
-function Media({ project, large = false, playing = false }: { project: Project; large?: boolean; playing?: boolean }) {
+function Media({ project, large = false, playing = false, live = true }: { project: Project; large?: boolean; playing?: boolean; live?: boolean }) {
   const image = getProjectImage(project.id);
   const video = getProjectVideo(project.id);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -76,6 +126,9 @@ function Media({ project, large = false, playing = false }: { project: Project; 
             large ? "p-4 sm:p-6" : "p-3 sm:p-4",
           )}
         />
+        {live && project.url && (project.category === "web" || project.category === "cms") && (
+          <LiveSitePreview url={project.url} title={project.title} large={large} />
+        )}
       </div>
     );
   }
@@ -94,7 +147,7 @@ function Media({ project, large = false, playing = false }: { project: Project; 
 }
 
 /* ------------------------------------------------------------------ */
-function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
+function ProjectCard({ project, onOpen, previewEnabled }: { project: Project; onOpen: () => void; previewEnabled: boolean }) {
   const [hover, setHover] = useState(false);
 
   return (
@@ -120,7 +173,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
         >
           <div className="relative aspect-[16/10] overflow-hidden rounded-[1.3rem] bg-bg">
             <div className="absolute inset-0 transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]">
-              <Media project={project} playing={hover} />
+              <Media project={project} playing={hover} live={previewEnabled} />
             </div>
           </div>
 
@@ -381,7 +434,7 @@ export function Projects() {
           <motion.div layout className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {visible.map((project) => (
-                <ProjectCard key={`${filter}-${project.id}`} project={project} onOpen={() => setOpenId(project.id)} />
+                <ProjectCard key={`${filter}-${project.id}`} project={project} previewEnabled={!openProject} onOpen={() => setOpenId(project.id)} />
               ))}
             </AnimatePresence>
           </motion.div>
