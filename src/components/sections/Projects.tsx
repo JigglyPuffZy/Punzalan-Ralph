@@ -399,7 +399,10 @@ export function Projects() {
   }, []);
   const list = useMemo(() => {
     const l = filter === "all" ? projects : projects.filter((p) => p.category === filter);
-    return [...l.filter((p) => p.featured), ...l.filter((p) => !p.featured)];
+    // Keep live websites together first, with featured projects leading each group.
+    const priority = (project: Project) =>
+      (project.url && (project.category === "web" || project.category === "cms") ? 2 : 0) + (project.featured ? 1 : 0);
+    return [...l].sort((a, b) => priority(b) - priority(a));
   }, [filter]);
   const visible = expanded ? list : list.slice(0, INITIAL_COUNT);
   const hiddenCount = list.length - visible.length;
