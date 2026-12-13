@@ -178,7 +178,9 @@ export default function Scene() {
     const poseAt = (scrollY: number, vh: number): Pose => {
       if (!starts.length) return SECTION_POSES.home;
       let i = 0;
-      while (i < starts.length - 1 && scrollY >= starts[i + 1].top - vh) i++;
+      // Advance only after the blend finishes. Advancing at its start skips
+      // the hero pose when About begins exactly one viewport below Home.
+      while (i < starts.length - 1 && scrollY >= starts[i + 1].top - vh * 0.35) i++;
       const cur = SECTION_POSES[starts[i].id];
       const next = starts[i + 1] ? SECTION_POSES[starts[i + 1].id] : cur;
       if (!starts[i + 1]) return cur;
