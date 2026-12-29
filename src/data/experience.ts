@@ -173,7 +173,7 @@ export const experienceRoles: ExperienceRole[] = [
     achievements: [
       {
         title: "Brioray Platform",
-        description: "Redesigned in Figma and built in React, improving user onboarding by 30% and overall usability by 45%.",
+        description: "Redesigned in Figma and built in React, improving user onboarding and usability.",
         icon: "code",
       },
       {
@@ -209,7 +209,7 @@ export const experienceRoles: ExperienceRole[] = [
     technologies: ["Canva", "Microsoft Office", "Social Platforms"],
     responsibilities: [
       "Digitized office workflows, cutting document retrieval time in half.",
-      "Designed social media content for SK and barangay initiatives, increasing community engagement by 40%.",
+      "Designed social media content for SK and barangay initiatives, increasing community engagement.",
     ],
     achievements: [
       {
@@ -218,7 +218,7 @@ export const experienceRoles: ExperienceRole[] = [
         icon: "layers",
       },
       {
-        title: "Community Engagement +40%",
+        title: "Community Engagement",
         description: "Social media content for SK and barangay initiatives.",
         icon: "design",
       },
@@ -239,18 +239,18 @@ export const experienceRoles: ExperienceRole[] = [
     focusAreas: ["UI Redesign", "Communications", "Branding"],
     technologies: ["Figma", "Canva", "Social Platforms"],
     responsibilities: [
-      "Redesigned internal systems so staff could navigate them 25% faster.",
-      "Managed daily social media content, increasing audience reach by 60% in two months.",
+      "Redesigned internal systems so staff could navigate them faster and more easily.",
+      "Managed daily social media content, growing audience reach within two months.",
     ],
     achievements: [
       {
         title: "Internal Systems Redesign",
-        description: "Staff could navigate the redesigned systems 25% faster.",
+        description: "Staff could navigate the redesigned systems faster and more easily.",
         icon: "design",
       },
       {
-        title: "Audience Reach +60%",
-        description: "Daily social media content grew reach by 60% in two months.",
+        title: "Audience Reach",
+        description: "Daily social media content grew reach within two months.",
         icon: "rocket",
       },
     ],

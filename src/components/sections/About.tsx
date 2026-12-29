@@ -1,7 +1,7 @@
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ArrowUpRight, Award, Download, GraduationCap, MapPin } from "lucide-react";
 import { useRef, type ReactNode } from "react";
-import { aboutAwards, aboutEducation, aboutImpact, aboutModes, aboutPrinciples, aboutStats, aboutSummary } from "../../data/about";
+import { aboutAwards, aboutEducation, aboutModes, aboutPrinciples, aboutStats, aboutSummary } from "../../data/about";
 import { profileImage, resumeDownloadName, resumePdfUrl } from "../../data/site";
 import { scrollToTarget } from "../../lib/scroll";
 import { cn } from "../../lib/utils";
@@ -219,7 +219,7 @@ function Intro() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 4. Numbers — experience counters and measured results               */
+/* 4. Numbers — experience counters                                    */
 /* ------------------------------------------------------------------ */
 function Numbers() {
   return (
@@ -233,14 +233,6 @@ function Numbers() {
           </div>
         ))}
       </div>
-      <ul className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 sm:grid-cols-4">
-        {aboutImpact.map((s) => (
-          <li key={s.label}>
-            <Counter value={s.value} className="block font-display text-2xl font-semibold leading-none tracking-[-0.04em] text-green-dark sm:text-3xl" />
-            <span className="mt-2 block text-xs leading-snug text-muted sm:text-[13px]">{s.label}</span>
-          </li>
-        ))}
-      </ul>
     </Tile>
   );
 }

@@ -47,14 +47,7 @@ export const aboutStats = [
 ];
 
 export const aboutSummary =
-  "Over the past three years, I’ve worked on government data systems, client platforms, and web and mobile applications. At DOST, I built tools to help staff manage and understand program data. For Brioray, I designed and developed a platform redesign that improved onboarding by 30% and usability by 45%. Across these projects, I bring the same care to the interface, the code, and the way we work together.";
-
-export const aboutImpact = [
-  { value: "30%", label: "Better onboarding on Brioray" },
-  { value: "45%", label: "Higher usability on Brioray" },
-  { value: "60%", label: "Increase in reach over two months" },
-  { value: "40%", label: "More community engagement" },
-];
+  "Over the past three years, I’ve worked on government data systems, client platforms, and web and mobile applications. At DOST, I built tools to help staff manage and understand program data. For Brioray, I designed and developed a full platform redesign that improved onboarding and usability. Across these projects, I bring the same care to the interface, the code, and the way we work together.";
 
 export const aboutEducation = {
   degree: "BS in Information Technology",

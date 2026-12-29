@@ -160,7 +160,7 @@ export const socialLinks = [
 export const contactEmail = "ralphmatthewpunzalan23@gmail.com";
 
 /** Bump `resumeVersion` when you replace the PDF in public/resume/ */
-export const resumeVersion = "20260715";
+export const resumeVersion = "20261229";
 export const resumePdfUrl = `/resume/R4lph-Punzalan-Resume.pdf?v=${resumeVersion}`;
 export const resumeDownloadName = "R4lph-Punzalan-Resume.pdf";
 
