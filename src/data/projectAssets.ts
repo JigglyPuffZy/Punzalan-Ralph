@@ -26,9 +26,11 @@ import vertereWeb from "../assets/vertere web.png";
 import vtrackMobile from "../assets/Vtrack mobile.png";
 import vtrackUi from "../assets/Vtrack mobile figma.png";
 import vtrackWeb from "../assets/vtrack web dashboard.png";
+import worknest from "../assets/worknest.png";
 
 /** Project preview images keyed by project id */
 export const projectImages: Record<string, string> = {
+  worknest,
   "sf10-record-management": sf10RecordManagement,
   "psto-cagayan": pstoCagayan,
   "personal-design-studio": personalDesignStudio,

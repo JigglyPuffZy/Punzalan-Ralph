@@ -23,6 +23,16 @@ export const projectCategories: { id: ProjectCategory; label: string }[] = [
 
 export const projects: Project[] = [
   {
+    id: "worknest",
+    title: "WorkNest",
+    category: "desktop",
+    description:
+      "An offline Windows desktop app for tasks, time tracking, and daily reports. Features smart reminders, Word and spreadsheet export, a customisable sidebar, and an animated landing page. Built with Python and Tkinter.",
+    featured: true,
+    accent: "#F7BC3B",
+    accentSecondary: "#172F44",
+  },
+  {
     id: "sf10-record-management",
     title: "SF10 Record Management",
     url: "https://sf10-class-record-system.vercel.app/login",
