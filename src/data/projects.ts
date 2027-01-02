@@ -47,12 +47,13 @@ export const projects: Project[] = [
   {
     id: "worknest",
     title: "WorkNest",
+    url: "https://worknest.worknest-7k2p.workers.dev/",
     category: "desktop",
     description:
       "An offline Windows desktop app for tasks, time tracking, and daily reports. Features smart reminders, Word and spreadsheet export, a customisable sidebar, and an animated landing page. Built with Python and Tkinter.",
     featured: true,
     accent: "#F7BC3B",
-    accentSecondary: "#172F44",
+    accentSecondary: "#105363",
   },
   {
     id: "sf10-record-management",

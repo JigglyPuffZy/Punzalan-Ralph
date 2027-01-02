@@ -131,7 +131,7 @@ function Media({ project, large = false, playing = false, live = true }: { proje
             large ? "p-4 sm:p-6" : "p-3 sm:p-4",
           )}
         />
-        {live && project.url && (project.category === "web" || project.category === "cms") && (
+        {live && project.url && (project.category === "web" || project.category === "cms" || project.category === "desktop") && (
           <LiveSitePreview url={project.url} title={project.title} large={large} />
         )}
       </div>
@@ -406,7 +406,7 @@ export function Projects() {
     const l = filter === "all" ? projects : projects.filter((p) => p.category === filter);
     // Keep live websites together first, with featured projects leading each group.
     const priority = (project: Project) =>
-      (project.url && (project.category === "web" || project.category === "cms") ? 2 : 0) + (project.featured ? 1 : 0);
+      (project.url && (project.category === "web" || project.category === "cms" || project.category === "desktop") ? 2 : 0) + (project.featured ? 1 : 0);
     return [...l].sort((a, b) => priority(b) - priority(a));
   }, [filter]);
   const visible = expanded ? list : list.slice(0, INITIAL_COUNT);
