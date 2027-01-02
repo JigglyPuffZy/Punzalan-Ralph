@@ -27,9 +27,13 @@ import vtrackMobile from "../assets/Vtrack mobile.png";
 import vtrackUi from "../assets/Vtrack mobile figma.png";
 import vtrackWeb from "../assets/vtrack web dashboard.png";
 import worknest from "../assets/worknest.png";
+import tabi from "../assets/tabi.png";
+import calora from "../assets/calora.png";
 
 /** Project preview images keyed by project id */
 export const projectImages: Record<string, string> = {
+  calora,
+  tabi,
   worknest,
   "sf10-record-management": sf10RecordManagement,
   "psto-cagayan": pstoCagayan,

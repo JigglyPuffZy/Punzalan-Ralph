@@ -23,6 +23,28 @@ export const projectCategories: { id: ProjectCategory; label: string }[] = [
 
 export const projects: Project[] = [
   {
+    id: "calora",
+    title: "Calora",
+    url: "https://jigglypuffzy.github.io/calora-app/",
+    category: "web",
+    description:
+      "A calorie tracking web app for desktop and phone. Set a daily calorie target and see what's left for the day, with an interactive landing page that illustrates food entries through a playful sun dial.",
+    featured: true,
+    accent: "#FFB15D",
+    accentSecondary: "#19192F",
+  },
+  {
+    id: "tabi",
+    title: "Tabi",
+    url: "https://jigglypuffzy.github.io/pocket-budget/",
+    category: "web",
+    description:
+      "A free budget tracker for desktop and phone, with a friendly otter companion. Log expenses, see how much is left in your budget, and know how much is safe to spend today through a mobile-friendly interface.",
+    featured: true,
+    accent: "#078454",
+    accentSecondary: "#9AEF77",
+  },
+  {
     id: "worknest",
     title: "WorkNest",
     category: "desktop",
